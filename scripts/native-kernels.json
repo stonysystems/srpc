@@ -16,7 +16,7 @@
     },
     "misc/serializable_adapters.hpp": {
       "role": "trait-dispatch",
-      "sha256": "4326264f430f92530f0f5ef30ba1adfbb37e44db0d58b3bb63f7dae66e1fd2e8"
+      "sha256": "86b802b139fe3bf4024aa9c11e4ae1e25e4ef955efddbd11d0a82570ff8ad1b4"
     },
     "misc/serializable_support.hpp": {
       "role": "trait-dispatch",
