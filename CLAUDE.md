@@ -31,8 +31,9 @@ each in its own `namespace`) compile in SRPC's file set and land in `libsrpc.a` 
 provider class**: they are not canonical modules, and none of the 37-module tables, totals or the seven-place
 edit apply to them. SRPC's claim about Lion is identity with Lion@pin, with Lion's own CI as the proof of
 record. Never write that SRPC is "verified live": the theorem covers spawned stackless tasks under stated
-assumptions, not fibers, events, the transport, the `block_on` root, or tasks that are aborted, panic or are
-dropped while waiting on I/O.
+assumptions, not fibers, events, the transport, any wait through Lion's `AsyncFd` (every TCP wait and every
+`add_proxy` pollable's `PollFdTask`; Lion's `TCB_and_limitations.md` §2), the `block_on` root, or tasks that
+are aborted, panic or are dropped while waiting on I/O.
 
 Ownership is split. Verified Lion owns the executor, the reactor and the timer wheel, and lion-net's
 `TcpStream`/`TcpListener`, whose verified `IoKernel` decides every poll of the TCP transport's tasks.
@@ -111,8 +112,12 @@ cargo test --test frame_codec_rust                                   # one test 
 cargo test --test stat_rust -- --exact some_test_fn_name             # one test function
 ```
 
-**C++ lane** (needs Clang ≥ 22 with libc++, CMake ≥ 3.30, Ninja, Cargo, Python 3, plus `rg` (ripgrep) and a
-populated local Cargo registry — see the two source-gate prerequisites under *Individual gates*):
+**C++ lane** (needs Clang ≥ 22 with libc++, CMake 4.3 or 4.4, Ninja, Cargo, Python ≥ 3.11, plus `rg`
+(ripgrep) and a populated local Cargo registry — see the two source-gate prerequisites under *Individual
+gates*). `cmake_minimum_required(VERSION 3.30)` is not the floor: `CMakeLists.txt` sets only the experimental
+`import std` UUIDs that CMake 4.3 and 4.4 recognize, and 3.31 fails at configure. Gate scripts import
+`tomllib`, and `find_package(Python3)` checks no version, so an older Python fails inside the source gate.
+The lane itself:
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -192,7 +197,9 @@ native kernel and ABI-binding ownership, canonical Rust bodies, the Cargo depend
 controls, Rust tests, and clippy. The extraction check needs the built transpiler
 (`cmake --build build --target build_rusty_cpp_transpiler`) and runs the Verus version-coupling check
 below. `test_goal0_contracts.py`'s transpiler class needs the verus-erase helper as well
-(`--target build_rusty_cpp_verus_erase`) and *skips* without either; a skip is not a pass. Build the helper
+(`--target build_rusty_cpp_verus_erase`) and *skips* without either; a skip is not a pass. It looks only in
+`third-party/rusty-cpp/target/release`, so a transpiler built under `CARGO_TARGET_DIR` or with
+`RUSTYCPP_BUILD_TYPE=debug` also skips it, and the source gate still passes. Build the helper
 on its own: built in one cargo invocation with the transpiler, it turns proc-macro2's `span-locations` on
 for the transpiler too. The DSL check needs no transpiler — it still accepts a transpiler path for CMake
 compatibility, but never runs it.
@@ -228,6 +235,8 @@ gate*, not just the standalone script:
   cold machine, warm it once with network access before running the gate offline.
   `check_rust_independence.py` has the same offline requirement for the Verus git checkout (see *Cold
   machine*).
+
+The gate's `cargo test` also needs a hard `RLIMIT_NOFILE` of at least 1401 (see *Testing*).
 
 The canonical Rust AST audit rejects missing implementations and pins reviewed constant functions in
 `scripts/canonical-constant-functions.json`. It scans private and nested production bodies too.
@@ -303,6 +312,10 @@ run takes about nine minutes. It is optional and non-gating, like `verify_srpc.s
 
 **Sanitizers** are a whole-configuration switch, so use a separate build dir:
 `cmake -S . -B build-asan -G Ninja -DSRPC_SANITIZER=address` (`none|address|thread|undefined`).
+`scripts/run_sanitizer_battery.sh <mode>` configures its own `build-san-<mode>` and builds
+`srpc_runtime_battery` and its dependencies, the source gate included, so the gate's `cargo test` and its host
+prerequisites apply there too. It skips the dual-compile gate, whose symbol census the sanitizer runtime
+perturbs.
 
 There are two gate targets, both in `ALL`: `srpc_goal0_source_gate` (source side — inventory and DSL
 checks, extraction and Verus coupling, ownership audits, the dependency allowlist, Python negative
@@ -429,6 +442,12 @@ build-dependent, so they go behind the plain-C seam (`srpc_reactor_gettid`, `srp
 **Bumping the transpiler pin means four edits**: the gitlink, plus the literal in
 `scripts/extract_srpc_rust.py`, `scripts/check_srpc_crate_mode.py`, and `scripts/tests/test_goal0_standalone.py`.
 The Verus coupling must still hold: a transpiler that vendors a different Verus fails the extraction check.
+The commit gate does not exercise the vendored runtime's memory behaviour, so run
+`scripts/run_sanitizer_battery.sh address` and `thread` before accepting a bump. The `9fb12c15` bump shipped
+an `Rc` leak the gate could not see: `~Weak` in `third-party/rusty-cpp/transpiled/rc_port/rc_port.cppm`
+never frees its `RcInner`.
+It is still present at that pin, and `a67fc58`'s message records 19 of 35 address-battery suites failing on
+its LeakSanitizer reports, so a red address battery at this pin is not by itself your change.
 
 **Bumping the Lion pin** gets its own commit (`build: bump lion <old> -> <new>`) and is more than the
 `rev`:
@@ -466,16 +485,21 @@ Runtime tests run on real Lion runtimes over `SrpcEpollBackend`, as production d
 `lion_os_backend_rust` and `lion_foreign_wake_rust` cover the runtime, the `OsBackend`/`OsInterrupt`
 forwarding and cross-thread wakes. `epoll_backend_rust` holds the backend to Lion's `OsBackend` contract.
 `pollthread_lion_rust` covers the driver: jobs, stackless spawns, fiber sleeps and event wakes, the
-`add_proxy` adapter, shutdown, wake latency and idle CPU. `tcp_transport_rust` covers the reader, writer
+`add_proxy` adapter, shutdown, wake latency and idle CPU; `mako_bounded_turn_rust` covers the bounded driver
+turn and the stopping driver's drain. `tcp_transport_rust` covers the reader, writer
 and accept tasks, write-through, close/EOF ordering, the reader and writer sharing one stream, and a
 handler that closes its connection inside `on_frame` (the cork's interval test is
 `tests/helpers/tcp_cork.rs`). `reactor_{wake_on_change,deadline,composite,ping}_rust` cover the
 wake-on-change event model. The older suites still cover real TCP requests, a suspended handler sharing
 its service with a fast request, timer ordering, foreign wake dispatch on the owner thread, retained wake
 lifetime, fiber receive/close, and concurrent connection teardown. Serialization tests recover actual
-payloads through canonical archives, holders and registries. One host setting matters:
+payloads through canonical archives, holders and registries. Two host settings matter:
 `tcp_transport_rust`'s read-budget test needs `net.core.rmem_max` ≥ 4 MiB. Below that it passes without
-reaching the budget, and says so only on stderr.
+reaching the budget, and says so only on stderr. The unit test
+`native_connect_tests::connect_wait_accepts_a_descriptor_above_fd_setsize` in `rpc/tcp_channel.rs` opens
+descriptor 1400, so it needs a hard `RLIMIT_NOFILE` (`ulimit -Hn`) of at least 1401, and below that it fails
+rather than skips. `cargo test` runs in the source gate and again in `check_rust_independence.py`'s copied
+tree, so on a host with a 1024 hard limit every C++ build fails too.
 
 The Rust suite also includes property tests for wire round trips, malformed input, and stream chunking.
 Run documentation tests separately, since `--all-targets` does not run compile-fail documentation checks.
@@ -524,8 +548,10 @@ or generated C++ runtime enters that dependency graph. C-layout declarations, fi
 admission remain canonical Rust.
 
 **Request path.** Generated proxy → `Client::request` → `ClientConnection::request` →
-`clientconn_request_via_channel` (circuit-breaker gate → stale-request expiry → offline-queue check →
-`Future::create(xid)` into `pending_fu_` → serialize `v64 xid | i32 rpc_id | args`) →
+`clientconn_request_via_channel` → `clientconn_request_inner`, which `request_with_admission` also enters
+(circuit-breaker gate → stale-request expiry → offline-queue check →
+`Future::create(xid)` → serialize `v64 xid | i32 rpc_id | args` → publish into `pending_fu_` under the
+lifecycle lock) →
 `ChannelConnectionProxy::send_frame` → **the TCP backend appends the 4-byte header** and the frame to the
 connection's outbound buffer. On the buffer's empty→non-empty edge it wakes the connection's **writer task**.
 A sender on another thread instead writes the frame through itself, under the outbound lock, when the
@@ -536,9 +562,18 @@ on busy connections and latency on idle ones → the server's **reader task** (`
 thread, everything else starts a stackful fiber there → `sconn_reply` writes `v64 xid | v32 error | v64
 server_instance_id | payload`. A reply sent inside the reader's poll wakes the writer through the thread's
 local ready queue, so one drain carries every reply of that poll → the client's reader task →
-`clientconn_decode_response_and_notify` resolves the async slot (`xid % kAsyncSlotCount`, 16384) first, then
-the `pending_fu_` map. A reply matching neither is silently dropped — the normal outcome after a timeout, and
-it leaves no trace.
+`clientconn_decode_response_for_binding` (which `clientconn_decode_response_and_notify` wraps) resolves the
+async slot (`xid % kAsyncSlotCount`, 16384) first, then the `pending_fu_` map. A plain future's timed-out wait
+leaves its `pending_fu_` entry, so a late reply still matches and overwrites its error and body. The async
+slot stores no xid, and every request draws its xid from one per-connection counter. So while a
+`request_async` call is outstanding, the reply to a future-based request whose xid is congruent to the async
+call's xid mod 16384 fires the async callback with the error code and payload meant for the future, which
+never becomes ready: its wait ends with 110 ([K41](docs/srpc-book.md#k41)). A second `request_async` on an
+occupied slot is refused with BUSY instead. A reply that matches neither is dropped silently: after
+`handle_free` (the retry coordinator's, or a caller's through `Client::handle_free`), or the async reply
+whose callback a colliding reply already took. It is dropped after byte and activity accounting, the
+`server_instance_id` restart check and the heartbeat pong have run. A reply on a closed or replaced binding
+(lifecycle inactive, or another generation) returns before any of them.
 
 **Wire format** (`rpc/internal_protocol.rs`, `rpc/frame_codec.rs`): 4-byte **native-endian** header — bit 31
 is the extended-header flag, bits 0-30 the payload size. `kMaxFramePayloadSize` (64 MiB) is a
@@ -559,53 +594,81 @@ task, the **driver** (`PollDriverTask`). Woken through `PollDriverWake`, a pendi
 waker, the driver:
 - drains `PollCommand`s and applies removals;
 - runs ready jobs, in submission order;
-- calls `run_loop(false, true)`, the same drain a thread with no loop runs. That drain serves event pings,
-  the per-thread ready queue and the deadline map, and resumes fibers;
+- calls `run_loop(false, true)`, which serves event pings, the per-thread ready queue and the deadline map,
+  and resumes fibers. On the reactor the driver drains (the thread's `get_reactor()`), that call is **one
+  bounded pass**, whatever `infinite` says, and `process_stackless_tasks` polls only the generation
+  already queued. A pass that found work leaves the wake flag set, and the driver yields to Lion with a
+  self-wake instead of draining again, so commands, descriptor readiness and the transport's writes run
+  between turns even while fibers keep waking each other. Only a stopping driver drains to quiescence,
+  inside its last poll (teardown chains rely on it; a fiber that wakes itself forever keeps shutdown from
+  finishing). `run_loop`, `process_stackless_tasks` and `reactor_create_run_fiber_at_impl` share one
+  predicate, `poll_driver_wake_of(reactor)`: a disk reactor or a `Reactor::new()` on a poll thread has no
+  next turn and keeps the unbounded drain;
 - sleeps on a Lion timer until `event_next_deadline_us`, rounded up to whole milliseconds (Lion's clock).
 
-There is no polling interval, with one exception: a `Job` whose `Ready()` is false has no wake, so it is
-re-checked every millisecond. Commands, pings, the ready queue's WAIT→READY edge, the stackless wake ingress
-and an earlier deadline each wake the driver on their own edge; TCP frames never pass through it (connect and
-listen hand their socket over by job). TCP connections run as a reader task and a writer task over one
-`lion_net::TcpStream`, and each listener as an accept task over a `lion_net::TcpListener`. Neither owns the
-descriptor or makes a syscall: each poll runs SRPC's own operation as a closure (`recv(2)` and `send(2)`
-through the C kernels, the accept step through the bound `std` listener) that reports `WouldBlock` exactly on
-`EAGAIN`, and Lion's verified `IoKernel` decides whether the poll completes or arms the task's waker. The two
-tasks share the stream through a `RefCell` borrowed only for one poll call; `on_frame`, errors and closes run
-after the borrow ends, since a handler may send, close or drop the connection. The stream is owner-thread
-state: it is `Send`, but used off its reactor's thread it fails closed, so the cork's foreign `send(2)` stays
-on the raw descriptor under the outbound mutex and never touches the stream or its readiness. A stackless task
-that is still pending after its inline first poll becomes a Lion `spawn_local` task. An `add_proxy` pollable
-gets an adapter task (`PollFdTask`). A task on a poll thread aborts the process if its poll unwinds
+There is no SRPC polling interval, with one exception: a `Job` whose `Ready()` is false has no wake, so it is
+re-checked every millisecond. Lion's `block_on` still parks for at most `IDLE_PARK_MS` (100 ms), so an idle
+PollThread still wakes about ten times a second (`pollthread_lion_rust`'s idle-CPU test allows for it).
+Commands, pings, the ready queue's WAIT→READY edge, the stackless wake ingress and an earlier deadline each
+wake the driver on their own edge; TCP frames never pass through it (connect and listen hand their socket
+over by job).
+
+TCP connections run as a reader task and a writer task over one `lion_net::TcpStream`, and each listener as
+an accept task over a `lion_net::TcpListener`. Neither owns the descriptor or makes a syscall: each poll
+runs SRPC's own operation as a closure (`recv(2)` and `send(2)` through the C kernels, the accept step
+through the bound `std` listener) that reports `WouldBlock` exactly on `EAGAIN`, and Lion's verified
+`IoKernel` decides whether the poll completes or arms the task's waker. The two tasks share the stream
+through a `RefCell` borrowed only for one poll call; `on_frame`, errors and closes run after the borrow ends,
+since a handler may send, close or drop the connection. The stream is owner-thread state: it is `Send`, but
+used off its reactor's thread it fails closed, so the cork's foreign `send(2)` stays on the raw descriptor
+under the outbound mutex and never touches the stream or its readiness. A stackless task that is still
+pending after its inline first poll becomes a Lion `spawn_local` task. An `add_proxy` pollable gets an
+adapter task (`PollFdTask`). A task on a poll thread aborts the process if its poll unwinds
 (`PollTaskUnwindAbort`).
 
 **Fibers and events stay SRPC's.** The `Reactor` survives as the lazily created per-thread fiber and event
-registry. Fibers are mmap'd stacks (1 MiB default + guard page) from `reactor/srpc_fiber.c`, switched by
+registry. Fibers are mmap'd stacks (a fixed 1 MiB, `kDefaultStackBytes`, with no setting, + a `PROT_NONE`
+guard page, so an overflow kills the process) from `reactor/srpc_fiber.c`, switched by
 `reactor/fiber_context_{x86_64,aarch64}.S`; the field order of `srpc_fiber_ctx` in `reactor/srpc_fiber.h`
 *is* the ABI contract with that assembly. Events wake on change. `set()`, `vote_*` or a direct `test()`
 moves an owner-thread event WAIT→READY and queues it on the owner's ready queue. A fiber **resumes only in
 the owner's drain, never inside `set()`**: Mako's quorum code writes state after voting and relies on
-this. Timers live in a per-reactor deadline map. Predicate events (`FiberChannel`) are re-tested when
-pinged. `event_ping` runs on any thread: publish, then ping. A foreign-thread `set()` is therefore not a
-wake; route it through a Job or a ping, or the waiter wakes only at its deadline, if it has one. A thread
+this. Timers live in a per-thread deadline map, part of the thread's event wake state with the ready queue
+and ping ingress; only the thread's own reactor (`Reactor::get_reactor()`) opens and drains it, and a disk
+reactor or a `Reactor::new()` never does (`event_wake_owner_th_`). Predicate events (`FiberChannel`) are
+re-tested when pinged. `event_ping` runs on any thread: publish, then ping. A foreign-thread `set()` is
+therefore not a wake; route it through a Job or a ping, or the waiter wakes only at its deadline, if it has
+one. A thread
 with no `PollThread` keeps `run_loop`: `Fiber::create_run` (which runs the body to its first yield, then
 drains once) and `Reactor::continue_fiber` stay synchronous, a waiting fiber resumes only when someone
-pumps `run_loop`, and its stackless tasks use the `Reactor`'s own executor and wake-ticket ingress.
+pumps `run_loop`, and its stackless tasks use the `Reactor`'s own executor and wake-ticket ingress. On a poll
+thread, `create_run` on the driver's reactor still runs the body to its first suspension but does **not**
+drain: it wakes the driver unless the driver is already running, and the rest waits for the driver's next
+turn, so other ready fibers and expired timers do not run before `create_run` returns.
 Per-thread state is real thread-local storage in both Rust and generated C++. Generated C++ runs stackless
 futures on the compiler's coroutine runtime.
 
 **Reliability layers** (circuit breaker, heartbeat, reconnect policy, connection state machine, request
-queue, metrics) are embedded by value in `ClientConnection`. Only four configs are staged on `Client` and
-applied at `connect` (keepalive, heartbeat, circuit breaker, reconnect policy). The request queue is the
-trap: its `BufferingConfig` is *not* staged — `Client::set_buffering_config` silently no-ops until a
-connection exists, so it must be called *after* `connect`. `LoadBalancer` is used only by `ClientPool`.
+queue) are embedded by value in `ClientConnection`; metrics are an `Arc<ConnectionMetrics>` that
+`Client::connect` shares from the `Client`, so its counters survive close and reconnect. Only four configs
+are staged on `Client` and applied at `connect` (keepalive, heartbeat, circuit breaker, reconnect policy).
+The request queue is the trap: its `BufferingConfig` is *not* staged — `Client::set_buffering_config`
+silently no-ops until a connection exists, so it must be called *after* `connect`. `LoadBalancer` is used
+only by `ClientPool`.
 
 ## Native and C++ adapters
 
 `srpc.hpp` and compatibility headers import generated modules. Their include/import ordering matters
 for libc++ module declarations; keep textual includes before named-module imports.
 `misc/serializable_support.hpp` supplies C++ ADL and individual STL operations. The exported
-`misc/serializable_adapters.hpp` epilogue supplies erased trait dispatch. Canonical Rust owns byte
+`misc/serializable_adapters.hpp` epilogue supplies erased trait dispatch and the bridges, and it makes a C++
+type with its own ADL `serialize`/`deserialize` pair an implementor: an `impls_Serialize`/`impls_Deserialize`
+marker plus an exact-type tag lane that forwards to that pair. A non-implementor gets a deleted exact-type
+lane, so in a deduced call a type that merely converts (an unscoped enum, `bool`, `char`, `float`) cannot
+reach the `int32_t` or `double` impl; an explicit template argument still converts first
+(`serialize<uint8_t>(int32_t{300}, ar)` writes one byte). Its header comment states the consequences; the
+one that bites is ordering: a marker is fixed at its first evaluation in a translation unit, so declare a
+type's pair before the type is first serialized there. Canonical Rust owns byte
 handling, collection loops, errors and concrete holders. Compiler attributes use inert `cfg_attr`
 markers and require no Cargo package or C++ marker header.
 Global C declarations enter generated modules through `module-preambles.toml`, including
@@ -653,8 +716,8 @@ and dispatch wrappers are const-callable; user overrides must match and synchron
 (`frame_codec:`, `stat:`, `client:`) or an area (`build:`, `docs:`, `tests:`, `verify:`, `gate:`, `goal0:`).
 `srpc:` for tree-wide changes. The legacy `rrr:` prefix is retired — do not reuse it. Because there is no CI,
 bodies carry the audit trail: a narrative of the defect and a `Verified:` paragraph with *measured* numbers
-(test counts, configure/build exit codes, the ABI symbol count). A minority of test-touching commits (46 of
-the 402 that touch `tests/`) also add a `Tests:` paragraph naming the new test — `d81de59` and `21ce10a` are
+(test counts, configure/build exit codes, the ABI symbol count). A minority of test-touching commits (50 of
+the 410 that touch `tests/`) also add a `Tests:` paragraph naming the new test — `12b2270` and `db78361` are
 the recent examples, while `0e51bce` changed `tests/stat_rust.rs` without one. Transpiler pin bumps get their
 own commit, `build: bump rusty-cpp <old> -> <new>`, and so do Lion pin bumps, `build: bump lion <old> -> <new>`.
 
@@ -695,9 +758,21 @@ its "no production Rust dependencies" status.
 
 `RUST_CANARY.md` and `reactor/CANONICAL_CHECKPOINT.md` contain older inventories and compiler blockers.
 `docs/srpc-book.md` documents the current native Rust APIs; `docs/srpc-cpp-book.md` covers generated
-C++ APIs and translation. Older book revisions contain mutable service/channel and reply-guard
-examples that no longer match the sources. Use `git show` at the recorded baseline when investigating
-a historical claim.
+C++ APIs and translation. Both are current, not historical. ctest checks only that a fixed list of strings
+(API spellings and caveat sentences) appears in the two books taken together and another list does not
+(`test_rpc_docs_symbols`), and that every `cpp` code fence in the C++ book carries one known tag
+(`srpc_docs_snippet_lint`). Nothing checks the prose against the code, so a behaviour change must update the
+books by hand. The Rust book's chapter 17, *Known limitations and improvement opportunities*,
+lists the implementation's known defects as numbered entries (`K1`…, anchors `#k<n>`), each with evidence and
+a proposed change; both books link to them by number. Look a behaviour up there before trusting or "fixing"
+it. A change that fixes an entry, or makes it false (an edit to this file included), updates it in the same
+change. A fully fixed entry keeps its anchor, number and title, with a one-line note naming the fixing
+commit, so the `#k<n>` links in both books keep resolving. The head of chapter 17 keeps counting it in its
+total ("There are N entries") and says how many of those are fixed, and drops it from the severity table
+and from that table's count ("The N below"). Other entries are never renumbered. No test checks the
+anchors, the links or these counts, so a mistake here fails silently. Older book revisions contain mutable
+service/channel and reply-guard examples that no longer match the sources. Use `git show` at the recorded
+baseline when investigating a historical claim.
 
 When prose and code disagree, `CMakeLists.txt`, `rust-modules.toml`, `Cargo.toml`, and the current gates
 in `scripts/` define the build contracts. Record measured results from the revision actually being
