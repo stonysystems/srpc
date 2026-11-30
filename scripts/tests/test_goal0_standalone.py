@@ -14,7 +14,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RUSTY_CPP_PIN = "9fb12c15929e542afce507caf248a05ca31ee763"
+RUSTY_CPP_PIN = "94baa1d97923ac94cf6eea8970f1f1bb64825fe6"
 # Every production module is now a canonical Rust provider: the inline
 # carrier inventory is EMPTY, and the negative controls below are what
 # keep an empty inventory from becoming a vacuous check.
