@@ -1,0 +1,113 @@
+# scrutinee-temporaries: KL_OUT=<a directory outside any Cargo project> ./run.sh (S1-S12 built by rustc and by the pinned transpiler with Clang, S13 hand-written C++, the head survey)
+# tree: fad6fde, run 2026-11-30 on x86_64 Linux 7.0.14
+# trimmed: nothing removed (the program prints no srpc log lines); paths scrubbed by run.sh
+
+# rustc: rustc 1.97.1 (8bab26f4f 2026-07-14)
+# c++: Homebrew clang version 22.1.8
+# transpiler: {"git_hash":"94baa1d97923ac94cf6eea8970f1f1bb64825fe6","git_dirty":false}
+
+## build
+rustc --edition 2021 -O: ok
+transpiler input <out>/scrutinee.rs is under no Cargo.toml: no cargo metadata
+transpile: ok; C++ build of the generated module and cpp_main.cc (-std=c++23 -stdlib=libc++ -march=native -DRUSTY_PORTABLE_INTRINSICS=1 -I<repo>/third-party/rusty-cpp/include -O1 -g): ok
+rangefor.cc: ok
+C++ mode of cpp_probe and rangefor: __cplusplus=202302
+
+## the heads as the transpiler emitted them (scrutinee_probe.cppm)
+203: if (auto&& _iflet_scrutinee = ([&](auto&& __b) -> decltype(auto) { if constexpr (requires { (*__b).as_mut(); }) { return (*__b).as_mut(); } else { return __b.as_mut(); } })(r.borrow_mut()); _iflet_scrutinee.is_some()) {
+212: if (auto&& _iflet_scrutinee = ([&](auto&& __b) -> decltype(auto) { if constexpr (requires { (*__b).as_mut(); }) { return (*__b).as_mut(); } else { return __b.as_mut(); } })(other.borrow_mut()); _iflet_scrutinee.is_some()) {
+224: auto&& _m = ([&](auto&& __b) -> decltype(auto) { if constexpr (requires { (*__b).as_ref(); }) { return (*__b).as_ref(); } else { return __b.as_ref(); } })(r.borrow());
+249: auto&& _whilelet = q.borrow_mut()->take();
+263: if (auto&& _iflet_scrutinee = r.try_borrow_mut(); _iflet_scrutinee.is_ok()) {
+272: auto&& _let_else_scrutinee_0 = ([&](auto&& __b) -> decltype(auto) { if constexpr (requires { (*__b).as_ref(); }) { return (*__b).as_ref(); } else { return __b.as_ref(); } })(other.borrow()).copied();
+291: if (auto&& _iflet_scrutinee = ::mk(static_cast<uint32_t>(9)).get(); _iflet_scrutinee.is_some()) {
+296: auto&& _m = ::mk(static_cast<uint32_t>(10)).get();
+316: if (auto&& _iflet_scrutinee = r.borrow_mut()->get_mut(k); _iflet_scrutinee.is_some()) {
+330: if (auto&& _iflet_scrutinee = ([&](auto&& __b) -> decltype(auto) { if constexpr (requires { (*__b).as_ref(); }) { return (*__b).as_ref(); } else { return __b.as_ref(); } })(c.borrow()); _iflet_scrutinee.is_some()) {
+362: for (auto&& e : rusty::for_in(rusty::iter(this->events_.borrow()))) {
+369: for (auto&& e : rusty::for_in(rusty::iter(this->events_.borrow()))) {
+
+## the same heads in this build's generated modules, for comparison
+srpc.reactor.cppm:7891: for (auto&& e : rusty::for_in(rusty::iter(this->events_.borrow()))) {
+srpc.reactor.cppm:7900: for (auto&& e : rusty::for_in(rusty::iter(this->events_.borrow()))) {
+srpc.reactor.cppm:9347: for (auto&& e : rusty::for_in(rusty::iter(rusty::borrow(self_.events_)))) {
+srpc.reactor.cppm:9357: for (auto&& e : rusty::for_in(rusty::iter(rusty::borrow(self_.events_)))) {
+lion_reactor.cppm:4698:if (auto&& _iflet_scrutinee = r.borrow_mut()->get_mut(&resource_id._0); _iflet_scrutinee.is_some()) {
+lion_reactor.cppm:4707:if (auto&& _iflet_scrutinee = r.borrow_mut()->get_mut(&resource_id._0); _iflet_scrutinee.is_some()) {
+lion_reactor.cppm:4728:if (auto&& _iflet_scrutinee = r.borrow_mut()->get_mut(&resource_id._0); _iflet_scrutinee.is_some()) {
+lion_reactor.cppm:4737:if (auto&& _iflet_scrutinee = r.borrow_mut()->get_mut(&resource_id._0); _iflet_scrutinee.is_some()) {
+lion_executor.cppm:4993:if (auto&& _iflet_scrutinee = ([&](auto&& __b) -> decltype(auto) { if constexpr (requires { (*__b).as_ref(); }) { return (*__b).as_ref(); } else { return __b.as_ref(); } })(c.borrow()); _iflet_scrutinee.is_some()) {
+
+## scenarios (held: the cell could not be borrowed again in the arm; v=<n>: a value read)
+S1 if-let, the arm borrows the cell again
+  rust: held
+  c++:  released
+  PASS: K162 expects a difference: Rust 'held', C++ 'released'
+S2 if-let, its else borrows the cell again
+  rust: held
+  c++:  released
+  PASS: K162 expects a difference: Rust 'held', C++ 'released'
+S3 match, the arm borrows the cell mutably
+  rust: v=3 held
+  c++:  v=3 released
+  PASS: K162 expects a difference: Rust 'v=3 held', C++ 'v=3 released'
+S4 while-let, the body borrows the cell again
+  rust: v=2 held
+  c++:  v=2 released
+  PASS: K162 expects a difference: Rust 'v=2 held', C++ 'v=2 released'
+S5 control: if-let whose pattern binds the guard itself
+  rust: held
+  c++:  held
+  PASS: K162 expects no difference: 'held' in both
+S6 let-else, the else block borrows the cell again
+  rust: released
+  c++:  released
+  PASS: K162 expects no difference: 'released' in both
+S7 for over a borrow, in a method
+  rust: v=3 held
+  c++:  v=3 held
+  PASS: K162 expects no difference: 'v=3 held' in both
+S8 for over a borrow, in a trait impl, called directly and through dyn
+  rust: v=4 held v=4 held
+  c++:  v=4 held v=4 held
+  PASS: K162 expects no difference: 'v=4 held v=4 held' in both
+S9 Drop ledger: Drop temporary in an if-let head
+  rust: arm drop
+  c++:  drop arm
+  PASS: K162 expects a difference: Rust 'arm drop', C++ 'drop arm'
+S10 Drop ledger: Drop temporary in a match head
+  rust: arm drop
+  c++:  drop arm
+  PASS: K162 expects a difference: Rust 'arm drop', C++ 'drop arm'
+S11 Lion readiness.rs:51 head, r.borrow_mut().get_mut(&k), then the value
+  rust: held v=1
+  c++:  released v=1
+  PASS: K162 expects a difference: Rust 'held v=1', C++ 'released v=1'
+S12 Lion tls.rs:216 head, a tuple pattern over c.borrow().as_ref()
+  rust: v=6 held
+  c++:  v=6 released
+  PASS: K162 expects a difference: Rust 'v=6 held', C++ 'v=6 released'
+S13 hand-written C++ range-for: member form, UFCS form, hoisted statement
+  c++:  held held released
+  PASS: hand-written C++ only, expected 'held held released'
+
+## survey of base/ misc/ reactor/ rpc/ (scan_heads.py)
+reactor/reactor.rs	771	for	prod	self.events_.borrow().iter()
+reactor/reactor.rs	779	for	prod	self.events_.borrow().iter()
+# heads: 212 outside test code (if let 126, while let 0, match 41, let-else 0, for 45); 2 of them with a guard-producing call
+PASS: K162 expects for loops to be the only guard-producing heads outside test code (37 files)
+
+## scanner positive control (scan_control.rs)
+6 if let prod
+12 if let prod
+15 match prod
+19 let-else prod
+20 while let prod
+21 for prod
+25 match prod
+26 if let prod
+30 if let test
+# heads: 9 outside test code (if let 4, while let 1, match 2, let-else 1, for 1); 8 of them with a guard-producing call
+PASS: every HIT line reported, nothing else, one test head
+
+## 0 FAIL

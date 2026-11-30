@@ -13,8 +13,10 @@ number, and a program here that backed it becomes a fixed-behaviour check or is 
 canonical directories (`base/`, `misc/`, `reactor/`, `rpc/`), `src/` and `tests/`, so the source gate,
 the test inventory, the native-kernel and Rust-source audits and CMake do not see it. Each Rust program is
 its own Cargo workspace (an empty `[workspace]` table in its `Cargo.toml`), so the root's `cargo metadata`,
-`cargo test --workspace` and `scripts/check_rust_independence.py` do not include it. The C++ programs are
-compiled only by their own `run.sh`. A change that breaks one of these programs breaks no build.
+`cargo test --workspace` and `scripts/check_rust_independence.py` do not include it. `assign-order` and
+`scrutinee-temporaries` have no `Cargo.toml`: their `run.sh` builds their Rust files with `rustc` alone and
+gives them to the pinned transpiler. The C++ programs are compiled only by their own `run.sh`. A change that
+breaks one of these programs breaks no build.
 
 ## Running a program
 
@@ -32,6 +34,14 @@ docs/dev/known-limitations-repro/<program>/run.sh
   also include rusty-cpp's headers from this checkout, so `third-party/rusty-cpp` must be initialized here
   (`git submodule update --init --recursive`), as the CMake build already requires; an export made with
   `git archive` has no submodule contents.
+- Two programs compile transpiled Rust and differ from the others. `assign-order` needs the AddressSanitizer
+  build that `scripts/run_sanitizer_battery.sh address` makes, named as `SRPC_BUILD=<repo>/build-san-address`:
+  with the default Release build it exits 2. `scrutinee-temporaries` takes only the compiler and link flags
+  from the build and links no `libsrpc.a`. Both need `rustc` and the built transpiler (CMake target
+  `build_rusty_cpp_transpiler`), and the transpiler runs `cargo metadata` on the nearest `Cargo.toml` above
+  its input, which is the checkout's root for the default output directory. So Cargo's cache must hold the
+  root's dependencies (`cargo fetch --locked` at the root), or, for `scrutinee-temporaries`, `KL_OUT` must
+  name a directory outside any Cargo project. Their Rust files do not depend on the `srpc` crate.
 - `_lib/common.sh` holds the shared setup. Rust build products go to `CARGO_TARGET_DIR` (default
   `target/known-limitations-repro`). Logs go to `$KL_OUT/<program>/run.log` (default
   `target/known-limitations-repro-out`), and a C++ program puts its objects and binaries next to its log.
@@ -52,12 +62,14 @@ docs/dev/known-limitations-repro/<program>/run.sh
 The role is one of: **open** (the entry is in chapter 17 and the program still shows it on this tree), or
 **fixed-behaviour check** (the defect was fixed; the program now shows the fixed behaviour and is kept as a
 record of the defect and the fix). The results were measured on 2ed6a1e; the commits between it and the one
-that added this directory changed only documentation.
+that added this directory changed only documentation. `assign-order` and `scrutinee-temporaries` were added
+later and measured on fad6fde, at transpiler pin `94baa1d9`.
 
 | Program | Role | Chapter 17 entries | Result on this tree |
 |---|---|---|---|
 | [accept-emfile](accept-emfile/MANIFEST.md) | open | K2 One hard accept error stops a TCP server from ever accepting again | reproduces: after one `EMFILE` the listener is gone and every later connect gets 111 |
 | [aarch64](aarch64/MANIFEST.md) | open | K79 The aarch64 fiber switch does not preserve floating-point registers d8-d15; K28 Address parameters are typed `*const i8`, which is not `c_char` on aarch64 | reproduces: d8 values swap between contexts under qemu, FPCR/MXCSR/x87 leak; E0308 on aarch64; 49 uncast test sites |
+| [assign-order](assign-order/MANIFEST.md) | open | K161 Assignment in the vendored ports, the hand-written runtime types and generated enums still destroys the left side before it reads the right side | reproduces: heap-use-after-free under AddressSanitizer in the assignment of `rusty::Vec`, `Box`, `Arc`, `Option` and `VecDeque`, in transpiled `for` loops over a `Vec` and a `HashMap`, and in a generated enum's `std::variant`; destroy-first operators in the ports 14, 7 and 5, in the generated modules 0 |
 | [circuit-breaker](circuit-breaker/MANIFEST.md) | open | K55 A half-open circuit breaker locks up when its probe ends without a success or a transport error | reproduces: 19 of 19 tests pass, each asserting the lock-up or its control |
 | [client-misc](client-misc/MANIFEST.md) | open | K41 An outstanding async callback can take another request's reply; K45 on_connected runs before Client::connect publishes the new connection; K48 A second `Client::connect` leaves the old connection open and its reconnect loop running; K69 Descriptor sinks and sources abort the process on an I/O error | reproduces all four |
 | [client-pool](client-pool/MANIFEST.md) | open | K37 The connection pool closes busy connections because in-flight requests count as failures; K38 ClientPool::get_client holds the pool lock while it reconnects and dials; K43 is_idle underflows on an older timestamp and treats wall-clock time as idle; K57 LEAST_LATENCY sends all pool traffic to one client, and the only latency recorder double-counts | reproduces all four (K38: 34.4 s and 30.3 s blocked) |
@@ -70,6 +82,7 @@ that added this directory changed only documentation.
 | [fiber-driver](fiber-driver/MANIFEST.md) | open | K81 Fibers started on the disk reactor or on a `Reactor::new()` never wake from events, timers or sleeps; K82 Dropping a `FiberPromise` without setting it leaves the waiting fiber parked forever; K85 `run_loop(true, …)` returns as soon as anything it runs creates a fiber on its reactor; K93 `n_active_fibers_` drifts negative; K95 A OneTimeJob submitted again after it has run never runs again, and its poll thread then wakes over 900 times a second | reproduces all five; unchanged by a67fc58's bounded driver turn |
 | [malformed-frame](malformed-frame/MANIFEST.md) | open | K21 A truncated request or reply aborts the whole process | reproduces: SIGABRT on both dispatch paths and in the client |
 | [retry](retry/MANIFEST.md) | open | K40 request_with_options retries only attempts that time out; K42 A timed-out future is not final: a late reply, a close or the retry coordinator rewrites it; K44 The retry coordinator miscounts in-flight requests and timeouts; K46 RequestOptions::no_timeout() still times out after one second; K47 A timed-out request stays pending, and native Rust cannot release it; K56 Timed-out requests in the offline queue are still sent after reconnect, one copy per retry; K61 Concurrent submissions while disconnected can expire a request the moment it is queued | reproduces all seven (K61: 85 and 24 of 4000, a race) |
+| [scrutinee-temporaries](scrutinee-temporaries/MANIFEST.md) | open | K162 In generated C++, a borrow or lock taken in an `if let`, `match` or `while let` head is released before the arm runs | reproduces: a `RefCell` borrow from an `if let`, `else`, `match` or `while let` head is held in the arm in Rust and released in C++, and a `Drop` temporary is dropped before the arm; `for` and `let`-`else` agree; of 212 heads in the canonical sources, the 2 with a guard call are `for` loops |
 | [server-lifecycle](server-lifecycle/MANIFEST.md) | open | K1 A server keeps every closed connection, and its buffers, until the Server is dropped; K22 Shutdown never stops dispatch on connections that are already accepted; K26 Repeated or out-of-order lifecycle calls silently skip or repeat shutdown steps; K27 A second `Server::start` orphans the first listener or breaks the server | reproduces all four (K1: 131,545 B per closed connection) |
 
 Each program's `MANIFEST.md` also names the scenarios that back no chapter 17 entry; they are kept because
@@ -81,8 +94,6 @@ they share the program and its controls.
 |---|---|
 | K131 In generated C++, every `Rc` leaks its allocation when the last reference goes away | Fixed by `242c964`. It was measured by the in-tree sanitizer battery, not by a separate program: at rusty-cpp `9fb12c15`, `scripts/run_sanitizer_battery.sh address` failed 19 of 35 tests with direct leaks of `rusty::port::rc::RcInner` blocks. At `242c964` the battery passed 35 of 35, and no report in ten further runs named `RcInner`. |
 | K54 The C++ parity fixture occasionally leaks a client's channel proxy at exit | Measured by repeating the in-tree `test_runtime_parity` under AddressSanitizer (the battery's `build-san-address` tree): 26 leaking runs in 800 in a build at an earlier revision of K131's fix, whose generated providers are byte-identical to those of `242c964`; in the 600 of those runs that were classified as they ran, all 22 leaking runs and none of the 578 clean ones logged `PollThread::shutdown`'s "Called from poll thread, skipping join"; the clean outputs that were kept log no `shutdown` call at all. At `242c964`, ten runs of the whole battery failed `test_runtime_parity` twice and `srpc_runtime_parity` once, each with the 48-byte summary and that line. An earlier loop, whose logs were not kept, recorded 3 leaking runs in 100 with K131's deallocation restored by hand. The repetition loops were shell one-offs, not programs. |
-| K161 Assignment in the vendored ports, the hand-written runtime types and generated enums still destroys the left side before it reads the right side | Measured at `242c964` with one-off single-file programs, hand-written C++ and transpiled Rust, compiled under AddressSanitizer against the module files of the battery's `build-san-address` tree. They need that tree and the built transpiler, so they are not self-contained programs; the entry quotes each assignment shape. |
-| K162 In generated C++, a borrow or lock taken in an `if let`, `match` or `while let` head is released before the arm runs | Measured at `242c964` with one-off single-file Rust programs, built by rustc and by the pinned transpiler with Clang, that call `try_borrow_mut()` inside the arm and record drop order. They need the built transpiler and rusty-cpp's headers; the entry quotes the shapes. |
 
 K12 is labelled "read from source" in the chapter, but `connect-wait` measures it.
 

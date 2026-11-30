@@ -1,0 +1,217 @@
+# assign-order: SRPC_BUILD=<repo>/build-san-address ./run.sh (9 hand-written scenarios, 3 transpiled shapes with their rustc oracle, census)
+# tree: fad6fde, run 2026-11-30 on x86_64 Linux 7.0.14 (SRPC_BUILD=<repo>/build-san-address, AddressSanitizer)
+# trimmed: nothing by hand; run.sh cuts each AddressSanitizer report down itself (asan_reduce.py)
+
+compiler: Homebrew clang version 22.1.8, -O2 -g -fsanitize=address
+build: <repo>/build-san-address (SRPC_SANITIZER=address)
+
+## hand-written C++ (handwritten.cc)
+=== vec-self-move
+  ERROR: AddressSanitizer: heap-use-after-free on address <addr>
+  READ of size 24 at <addr> thread T0
+  <addr> is located 0 bytes inside of 224-byte region [<addr>,<addr>)
+  access #0 __asan_memcpy <asan>/asan_interceptors_memintrinsics.cpp:65:3
+  access #3 rusty::port::vec::Vec@vec_port.vec<...>::operator=(rusty::port::vec::Vec@vec_port.vec<...>&&) <repo>/third-party/rusty-cpp/transpiled/vec_port/vec_port.vec.cppm:4119:20
+  access #4 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:63:11
+  freed by thread T0 here
+  freed  #0 free <asan>/asan_malloc_linux.cpp:51:3
+  freed  #6 rusty::port::vec::RawVec@vec_port.raw_vec<...>::~RawVec() <repo>/third-party/rusty-cpp/transpiled/vec_port/vec_port.raw_vec.cppm:3518:25
+  freed  #7 rusty::port::vec::Vec@vec_port.vec<...>::~Vec() <repo>/third-party/rusty-cpp/transpiled/vec_port/vec_port.vec.cppm:5064:5
+  freed  #8 rusty::port::vec::Vec@vec_port.vec<...>::operator=(rusty::port::vec::Vec@vec_port.vec<...>&&) <repo>/third-party/rusty-cpp/transpiled/vec_port/vec_port.vec.cppm:4118:16
+  freed  #9 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:63:11
+vec-self-move: heap-use-after-free in Vec::operator=(Vec&&) (expected)
+=== vec-temp-first
+  stdout: vec-temp-first: size=2 first=7
+vec-temp-first: clean, prints "vec-temp-first: size=2 first=7" (expected)
+=== stdvec-self-move
+  ERROR: AddressSanitizer: heap-use-after-free on address <addr>
+  READ of size 16 at <addr> thread T0
+  <addr> is located 0 bytes inside of 64-byte region [<addr>,<addr>)
+  access #0 std::__1::vector<...>::__move_assign(std::__1::vector<...>&, std::__1::integral_constant<...>) <libc++>/__vector/vector.h:1020:24
+  access #1 std::__1::vector<...>::operator=(std::__1::vector<...>&&) <libc++>/__vector/vector.h:301:5
+  access #2 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:72:11
+  freed by thread T0 here
+  freed  #0 operator delete(void*, unsigned long) <asan>/asan_new_delete.cpp:190:3
+  freed  #6 std::__1::vector<...>::operator=(std::__1::vector<...>&&) <libc++>/__vector/vector.h:301:5
+  freed  #7 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:72:11
+stdvec-self-move: heap-use-after-free in std::vector::operator=(vector&&) (expected)
+=== box-self-move
+  ERROR: AddressSanitizer: heap-use-after-free on address <addr>
+  READ of size 8 at <addr> thread T0
+  <addr> is located 8 bytes inside of 24-byte region [<addr>,<addr>)
+  access #0 rusty::Box<...>::operator=(rusty::Box<...>&&) <repo>/third-party/rusty-cpp/include/rusty/box.hpp:355:25
+  access #1 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:76:11
+  freed by thread T0 here
+  freed  #0 free <asan>/asan_malloc_linux.cpp:51:3
+  freed  #4 rusty::Box<...>::operator=(rusty::Box<...>&&) <repo>/third-party/rusty-cpp/include/rusty/box.hpp:354:13
+  freed  #5 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:76:11
+box-self-move: heap-use-after-free in Box::operator=(Box&&) (expected)
+=== box-temp-first
+  stdout: box-temp-first: value=2
+box-temp-first: clean, prints "box-temp-first: value=2" (expected)
+=== arc-self-copy
+  ERROR: AddressSanitizer: heap-use-after-free on address <addr>
+  READ of size 8 at <addr> thread T0
+  <addr> is located 8 bytes inside of 24-byte region [<addr>,<addr>)
+  access #0 rusty::Arc<...>::operator=(rusty::Arc<...> const&) <repo>/third-party/rusty-cpp/include/rusty/arc.hpp:314:25
+  access #1 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:85:11
+  freed by thread T0 here
+  freed  #0 operator delete(void*, unsigned long) <asan>/asan_new_delete.cpp:190:3
+  freed  #2 rusty::Arc<...>::operator=(rusty::Arc<...> const&) <repo>/third-party/rusty-cpp/include/rusty/arc.hpp:313:13
+  freed  #3 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:85:11
+arc-self-copy: heap-use-after-free in Arc::operator=(const Arc&) (expected)
+=== arc-temp-first
+  stdout: arc-temp-first: value=2
+arc-temp-first: clean, prints "arc-temp-first: value=2" (expected)
+=== option-self-move
+  ERROR: AddressSanitizer: heap-use-after-free on address <addr>
+  READ of size 1 at <addr> thread T0
+  <addr> is located 8 bytes inside of 24-byte region [<addr>,<addr>)
+  access #0 rusty::Option<...>::operator=(rusty::Option<...>&&) <repo>/third-party/rusty-cpp/include/rusty/option.hpp:208:31
+  access #1 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:96:14
+  freed by thread T0 here
+  freed  #0 free <asan>/asan_malloc_linux.cpp:51:3
+  freed  #4 rusty::Box<...>::~Box() <repo>/third-party/rusty-cpp/include/rusty/box.hpp:398:9
+  freed  #5 rusty::Option<...>::operator=(rusty::Option<...>&&) <repo>/third-party/rusty-cpp/include/rusty/option.hpp:206:24
+  freed  #6 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:96:14
+option-self-move: heap-use-after-free in Option::operator=(Option&&) (expected)
+=== vecdeque-self-move
+  ERROR: AddressSanitizer: heap-use-after-free on address <addr>
+  READ of size 8 at <addr> thread T0
+  <addr> is located 8 bytes inside of 160-byte region [<addr>,<addr>)
+  access #0 rusty::VecDeque<...>::operator=(rusty::VecDeque<...>&&) <repo>/third-party/rusty-cpp/include/rusty/vecdeque.hpp:165:27
+  access #1 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:103:11
+  freed by thread T0 here
+  freed  #0 operator delete(void*) <asan>/asan_new_delete.cpp:177:44
+  freed  #1 rusty::VecDeque<...>::operator=(rusty::VecDeque<...>&&) <repo>/third-party/rusty-cpp/include/rusty/vecdeque.hpp:162:13
+  freed  #2 main <repo>/docs/dev/known-limitations-repro/assign-order/handwritten.cc:103:11
+vecdeque-self-move: heap-use-after-free in VecDeque::operator=(VecDeque&&) (expected)
+
+## transpiled Rust (shapes.rs): rustc and the pinned transpiler
+transpiler: {"git_hash":"94baa1d97923ac94cf6eea8970f1f1bb64825fe6","git_dirty":false}
+rustc: rustc 1.97.1 (8bab26f4f 2026-07-14)
+generated module: 3192 lines, 2 UNSUPPORTED notes:
+  // UNSUPPORTED: unsupported by-value circular type dependency in scope <crate>: [H]; cycle path: H -> H
+  // UNSUPPORTED: unsupported by-value circular type dependency in scope <crate>: [Node]; cycle path: Node -> Node
+generated for_vec, up to its assignment:
+  | export size_t for_vec(rusty::Vec<Node> v) {
+  |     for (auto&& x : rusty::for_in(v)) {
+  |         v = std::move(x.kids);
+generated for_hashmap, up to its assignment:
+  | export size_t for_hashmap(rusty::HashMap<int32_t, H> m) {
+  |     for (auto&& _for_item : rusty::for_in(m)) {
+  |         auto&& x = rusty::detail::deref_if_pointer(std::get<1>(rusty::detail::deref_if_pointer(_for_item)));
+  |         m = std::move(x.inner);
+generated iflet_box, up to its assignment:
+  | export int32_t iflet_box(Tree t) {
+  |     if (rusty::detail::variant_index(rusty::detail::deref_if_pointer(t)) == 1) {
+  |         auto&& b = rusty::detail::deref_if_pointer(rusty::detail::deref_if_pointer_like(std::get<1>(rusty::detail::deref_if_pointer(t))._0));
+  |         t = std::move(rusty::detail::deref_if_pointer_like(b));
+=== for-vec (rustc)
+  stdout: for-vec: 2
+for-vec (rustc): prints "for-vec: 2" (expected)
+=== for-vec (transpiled C++)
+  ERROR: AddressSanitizer: heap-use-after-free on address <addr>
+  READ of size 24 at <addr> thread T0
+  <addr> is located 8 bytes inside of 224-byte region [<addr>,<addr>)
+  access #0 __asan_memcpy <asan>/asan_interceptors_memintrinsics.cpp:65:3
+  access #3 rusty::port::vec::Vec@vec_port.vec<...>::operator=(rusty::port::vec::Vec@vec_port.vec<...>&&) <repo>/third-party/rusty-cpp/transpiled/vec_port/vec_port.vec.cppm:4119:20
+  access #4 for_vec@k161_shapes(rusty::port::vec::Vec@vec_port.vec<...>) <out>/k161_shapes.cppm:3170:11
+  freed by thread T0 here
+  freed  #0 free <asan>/asan_malloc_linux.cpp:51:3
+  freed  #6 rusty::port::vec::RawVec@vec_port.raw_vec<...>::~RawVec() <repo>/third-party/rusty-cpp/transpiled/vec_port/vec_port.raw_vec.cppm:3518:25
+  freed  #7 rusty::port::vec::Vec@vec_port.vec<...>::~Vec() <repo>/third-party/rusty-cpp/transpiled/vec_port/vec_port.vec.cppm:5064:5
+  freed  #8 rusty::port::vec::Vec@vec_port.vec<...>::operator=(rusty::port::vec::Vec@vec_port.vec<...>&&) <repo>/third-party/rusty-cpp/transpiled/vec_port/vec_port.vec.cppm:4118:16
+  freed  #9 for_vec@k161_shapes(rusty::port::vec::Vec@vec_port.vec<...>) <out>/k161_shapes.cppm:3170:11
+for-vec: heap-use-after-free in Vec::operator=(Vec&&) (expected)
+=== for-hashmap (rustc)
+  stdout: for-hashmap: 2
+for-hashmap (rustc): prints "for-hashmap: 2" (expected)
+=== for-hashmap (transpiled C++)
+  ERROR: AddressSanitizer: heap-use-after-free on address <addr>
+  READ of size 8 at <addr> thread T0
+  <addr> is located 24 bytes inside of 276-byte region [<addr>,<addr>)
+  access #0 hashbrown::raw::RawTableInner@hashbrown::is_empty_singleton() const <out>/driver
+  access #2 hashbrown::raw::RawTable@hashbrown<...>::operator=(hashbrown::raw::RawTable@hashbrown<...> const&) <repo>/third-party/rusty-cpp/transpiled/std_port/hashbrown/hashbrown.cppm:6101:121
+  access #3 hashbrown::map::HashMap@hashbrown<...>::operator=(hashbrown::map::HashMap@hashbrown<...> const&) <repo>/third-party/rusty-cpp/transpiled/std_port/hashbrown/hashbrown.cppm:7533:12
+  access #4 std_port::collections::hash::map::HashMap@std_port<...>::operator=(std_port::collections::hash::map::HashMap@std_port<...> const&) <repo>/third-party/rusty-cpp/transpiled/std_port/std_port.cppm:6887:20
+  access #5 for_hashmap@k161_shapes(std_port::collections::hash::map::HashMap@std_port<...>) <out>/k161_shapes.cppm:3179:11
+  freed by thread T0 here
+  freed  #0 free <asan>/asan_malloc_linux.cpp:51:3
+  freed  #6 hashbrown::raw::RawTable@hashbrown<...>::~RawTable() <repo>/third-party/rusty-cpp/transpiled/std_port/hashbrown/hashbrown.cppm:6565:38
+  freed  #7 hashbrown::raw::RawTable@hashbrown<...>::operator=(hashbrown::raw::RawTable@hashbrown<...> const&) <repo>/third-party/rusty-cpp/transpiled/std_port/hashbrown/hashbrown.cppm:6101:83
+  freed  #8 hashbrown::map::HashMap@hashbrown<...>::operator=(hashbrown::map::HashMap@hashbrown<...> const&) <repo>/third-party/rusty-cpp/transpiled/std_port/hashbrown/hashbrown.cppm:7533:12
+  freed  #9 std_port::collections::hash::map::HashMap@std_port<...>::operator=(std_port::collections::hash::map::HashMap@std_port<...> const&) <repo>/third-party/rusty-cpp/transpiled/std_port/std_port.cppm:6887:20
+  freed  #10 for_hashmap@k161_shapes(std_port::collections::hash::map::HashMap@std_port<...>) <out>/k161_shapes.cppm:3179:11
+for-hashmap: heap-use-after-free in RawTable::operator=(const RawTable&) (expected)
+=== iflet-box (rustc)
+  stdout: iflet-box: 7
+iflet-box (rustc): prints "iflet-box: 7" (expected)
+=== iflet-box (transpiled C++)
+  ERROR: AddressSanitizer: heap-use-after-free on address <addr>
+  READ of size 4 at <addr> thread T0
+  <addr> is located 0 bytes inside of 16-byte region [<addr>,<addr>)
+  access #0 std::__1::__variant_detail::__alt<...>::__alt<...>(std::__1::in_place_t, Tree_Leaf@k161_shapes&&) <libc++>/variant:667:9
+  access #11 std::__1::__variant_detail::__move_assignment<...>::operator=(std::__1::__variant_detail::__move_assignment<...>&&) <libc++>/variant:973:13
+  access #12 std::__1::__variant_detail::__copy_assignment<...>::operator=(std::__1::__variant_detail::__copy_assignment<...>&&) <libc++>/variant:1015:1
+  access #13 std::__1::__variant_detail::__impl<...>::operator=(std::__1::__variant_detail::__impl<...>&&) <libc++>/variant:1030:66
+  access #14 std::__1::variant<...>::operator=(std::__1::variant<...>&&) <libc++>/variant:1228:78
+  access #15 Tree@k161_shapes::operator=(Tree@k161_shapes&&) <out>/k161_shapes.cppm:3159:8
+  access #16 iflet_box@k161_shapes(Tree@k161_shapes) <out>/k161_shapes.cppm:3188:11
+  freed by thread T0 here
+  freed  #0 free <asan>/asan_malloc_linux.cpp:51:3
+  freed  #4 rusty::Box<...>::~Box() <repo>/third-party/rusty-cpp/include/rusty/box.hpp:398:9
+  freed  #5 Tree_Node@k161_shapes::~Tree_Node() <out>/k161_shapes.cppm:3155:15
+  freed  #6 std::__1::__variant_detail::__alt<...>::~__alt() <libc++>/variant:661:8
+  freed  #19 std::__1::__variant_detail::__move_assignment<...>::operator=(std::__1::__variant_detail::__move_assignment<...>&&) <libc++>/variant:973:13
+  freed  #20 std::__1::__variant_detail::__copy_assignment<...>::operator=(std::__1::__variant_detail::__copy_assignment<...>&&) <libc++>/variant:1015:1
+  freed  #21 std::__1::__variant_detail::__impl<...>::operator=(std::__1::__variant_detail::__impl<...>&&) <libc++>/variant:1030:66
+  freed  #22 std::__1::variant<...>::operator=(std::__1::variant<...>&&) <libc++>/variant:1228:78
+  freed  #23 Tree@k161_shapes::operator=(Tree@k161_shapes&&) <out>/k161_shapes.cppm:3159:8
+  freed  #24 iflet_box@k161_shapes(Tree@k161_shapes) <out>/k161_shapes.cppm:3188:11
+iflet-box: heap-use-after-free in std::variant::operator=(variant&&) (expected)
+
+## census (census.py): assignment operators that run this->~T() before reading other
+=== vendored ports, third-party/rusty-cpp/transpiled/ ([built]: a module the build compiles)
+destroy-first  vec_port/vec_port.raw_vec.cppm:3402  RawVec move [built]
+destroy-first  vec_port/vec_port.vec.cppm:3571  Drain move [built]
+destroy-first  vec_port/vec_port.vec.cppm:3642  DropGuard move [built]
+destroy-first  vec_port/vec_port.vec.cppm:3794  ExtractIf move [built]
+destroy-first  vec_port/vec_port.vec.cppm:4113  Vec copy [built]
+destroy-first  vec_port/vec_port.vec.cppm:4114  Vec move [built]
+destroy-first  vec_port/vec_port.vec.cppm:4496  PanicGuard move [built]
+destroy-first  vec_port/vec_port.vec.cppm:4583  FillGapOnDrop move [built]
+destroy-first  vec_port/vec_port.vec.drain.cppm:3084  Drain move
+destroy-first  vec_port/vec_port.vec.drain.cppm:3155  DropGuard move
+destroy-first  vec_port/vec_port.vec.into_iter.cppm:3111  IntoIter copy [built]
+destroy-first  vec_port/vec_port.vec.into_iter.cppm:3112  IntoIter move [built]
+destroy-first  vec_port/vec_port.vec.into_iter.cppm:3303  DropGuard move [built]
+destroy-first  vec_port/vec_port.vec.set_len_on_drop.cppm:50  SetLenOnDrop move [built]
+TOTAL vec_port: destroy-first 14 (12 in modules the build compiles), take-first 0, other 0
+destroy-first  btree_port/btree_port.btree.btree_internal.cppm:4711  Dropper move [built]
+destroy-first  btree_port/btree_port.btree.btree_internal.cppm:5690  PanicGuard move [built]
+destroy-first  btree_port/btree_port.btree.map.cppm:3383  IntoIter move [built]
+destroy-first  btree_port/btree_port.btree.map.cppm:3413  DropGuard move [built]
+destroy-first  btree_port/btree_port.btree.map.cppm:4906  BTreeMap move [built]
+destroy-first  btree_port/btree_port.btree.set.cppm:3276  IntoIter move [built]
+destroy-first  btree_port/btree_port.btree.set.cppm:3334  DropGuard move [built]
+TOTAL btree_port: destroy-first 7 (7 in modules the build compiles), take-first 0, other 0
+destroy-first  std_port/hashbrown/hashbrown.cppm:5469  ScopeGuard move [built]
+destroy-first  std_port/hashbrown/hashbrown.cppm:6029  RawIntoIter move [built]
+destroy-first  std_port/hashbrown/hashbrown.cppm:6101  RawTable copy [built]
+destroy-first  std_port/hashbrown/hashbrown.cppm:6102  RawTable move [built]
+destroy-first  std_port/hashbrown/hashbrown.cppm:6593  RawDrain move [built]
+TOTAL std_port: destroy-first 5 (5 in modules the build compiles), take-first 0, other 0
+take-first     rc_port/rc_port.cppm:3618  Rc copy [built]
+take-first     rc_port/rc_port.cppm:3619  Rc move [built]
+take-first     rc_port/rc_port.cppm:4092  Guard move [built]
+take-first     rc_port/rc_port.cppm:4354  Weak copy [built]
+take-first     rc_port/rc_port.cppm:4355  Weak move [built]
+take-first     rc_port/rc_port.cppm:4544  UniqueRc move [built]
+take-first     rc_port/rc_port.cppm:4757  UniqueRcUninit move [built]
+TOTAL rc_port: destroy-first 0 (0 in modules the build compiles), take-first 7, other 1
+=== the build's generated modules, goal0-crate-cpp (37 SRPC, the srpc umbrella, 6 Lion)
+TOTAL <repo>/build-san-address/goal0-crate-cpp: destroy-first 0, take-first 21, other 24
+census: destroy-first operators vec_port 14 btree_port 7 std_port 5 rc_port 0, generated modules 0 (expected 14, 7, 5, 0 and 0)
+
+## summary: 16 of 16 verdicts as expected
