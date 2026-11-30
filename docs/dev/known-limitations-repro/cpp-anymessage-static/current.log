@@ -1,0 +1,33 @@
+# cpp-anymessage-static: ./run.sh (4 programs, each linked normally and with srpc.any_message.cppm.o first; -O0)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+=== am_static
+static reg returned 0; name empty after main starts: 1
+exit=0
+=== am_static_libfirst
+static reg returned 0; name empty after main starts: 0
+exit=0
+=== am_readback
+name length read back inside the static initializer: 17; in main: 0
+exit=0
+=== am_readback_libfirst
+name length read back inside the static initializer: 17; in main: 17
+exit=0
+=== am_static_pack
+<repo>/docs/dev/known-limitations-repro/cpp-anymessage-static/run.sh: line 22: 2782441 Aborted                 timeout 20 "$OUT/$v" > "$OUT/$v.out" 2>&1
+static registration returned 0
+libc++abi: terminating due to uncaught exception of type rusty::panic::AnyException: verify failed at <repo>/build/goal0-crate-cpp/srpc.any_message.cppm, line 3237
+exit=134
+=== am_static_pack_libfirst
+static registration returned 0
+packed
+exit=0
+=== reg_static
+numeric static reg returned 0
+create(60) returned a holder
+exit=0
+=== reg_static_libfirst
+numeric static reg returned 0
+create(60) returned a holder
+exit=0

@@ -1,0 +1,5 @@
+namespace cdcrs
+
+abstract service AltRs {
+    snr(i32 mode | rusty::String s, i32 n);
+};

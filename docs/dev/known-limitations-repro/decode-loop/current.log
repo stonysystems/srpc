@@ -1,0 +1,483 @@
+# decode-loop: ./run.sh (run-p1 2^20..2^30, run-p2, run-p3 2^30, run-p3vec; release build)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+==== child: p1ctl wellformed
+  out| CTL wellformed btreeset input_bytes=7 failed=false len=3 remaining=0 contents={"a", "b", "c"}
+  out| CTL wellformed hashset input_bytes=7 failed=false len=3 remaining=0
+  out| CTL wellformed btreemap input_bytes=19 failed=false len=3 remaining=0 contents={"a": 1, "b": 2, "c": 3}
+  out| CTL wellformed hashmap input_bytes=19 failed=false len=3 remaining=0
+  => exit code=Some(0) signal=None wall=2.224355ms peak_rss_seen=0 MiB  (stderr lines=0)
+==== child: p1ctl valid_then_eof
+  err| CTL valid_then_eof btreeset input=[e1 00 00 00 01 61] decoding...
+  err| thread 'main' (2643572) panicked at <repo>/src/../base/debugging.rs:148:5:
+  err| verify failed at <repo>/src/../misc/serializable.rs, line 758
+  => exit code=Some(101) signal=None wall=2.1792ms peak_rss_seen=0 MiB  (stderr lines=22)
+==== child: p1 btreeset 2^20
+  out| P1 kind=btreeset count=2^20(1048576) input_bytes=10 input=[e0 10 00 00 01 ff 07 00 00 00] elapsed_ms=6.4 ns_per_count=6.08 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=8.580623ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreeset 2^22
+  out| P1 kind=btreeset count=2^22(4194304) input_bytes=10 input=[e0 40 00 00 01 ff 07 00 00 00] elapsed_ms=21.3 ns_per_count=5.07 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=23.487508ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreeset 2^24
+  out| P1 kind=btreeset count=2^24(16777216) input_bytes=10 input=[e1 00 00 00 01 ff 07 00 00 00] elapsed_ms=85.2 ns_per_count=5.08 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=87.273204ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreeset 2^26
+  out| P1 kind=btreeset count=2^26(67108864) input_bytes=10 input=[e4 00 00 00 01 ff 07 00 00 00] elapsed_ms=340.3 ns_per_count=5.07 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=342.929246ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreeset 2^28
+  out| P1 kind=btreeset count=2^28(268435456) input_bytes=11 input=[f0 10 00 00 00 01 ff 07 00 00 00] elapsed_ms=1363.0 ns_per_count=5.08 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=1.364997708s peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreeset 2^30
+  out| P1 kind=btreeset count=2^30(1073741824) input_bytes=11 input=[f0 40 00 00 00 01 ff 07 00 00 00] elapsed_ms=5448.8 ns_per_count=5.07 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=5.450535204s peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashset 2^20
+  out| P1 kind=hashset count=2^20(1048576) input_bytes=10 input=[e0 10 00 00 01 ff 07 00 00 00] elapsed_ms=30.7 ns_per_count=29.30 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=33.989127ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashset 2^22
+  out| P1 kind=hashset count=2^22(4194304) input_bytes=10 input=[e0 40 00 00 01 ff 07 00 00 00] elapsed_ms=121.6 ns_per_count=29.00 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=123.580763ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashset 2^24
+  out| P1 kind=hashset count=2^24(16777216) input_bytes=10 input=[e1 00 00 00 01 ff 07 00 00 00] elapsed_ms=502.7 ns_per_count=29.96 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=505.668703ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashset 2^26
+  out| P1 kind=hashset count=2^26(67108864) input_bytes=10 input=[e4 00 00 00 01 ff 07 00 00 00] elapsed_ms=1974.0 ns_per_count=29.42 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=1.977127166s peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashset 2^28
+  out| P1 kind=hashset count=2^28(268435456) input_bytes=11 input=[f0 10 00 00 00 01 ff 07 00 00 00] elapsed_ms=7744.4 ns_per_count=28.85 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=7.747542597s peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashset 2^30
+  out| P1 kind=hashset count=2^30(1073741824) input_bytes=11 input=[f0 40 00 00 00 01 ff 07 00 00 00] elapsed_ms=32047.4 ns_per_count=29.85 failed=true error=1 container_len=1 source_remaining=4 contents=[""]
+  => exit code=Some(0) signal=None wall=32.049218291s peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreemap 2^20
+  out| P1 kind=btreemap count=2^20(1048576) input_bytes=10 input=[e0 10 00 00 01 ff 07 00 00 00] elapsed_ms=7.0 ns_per_count=6.65 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=8.483241ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreemap 2^22
+  out| P1 kind=btreemap count=2^22(4194304) input_bytes=10 input=[e0 40 00 00 01 ff 07 00 00 00] elapsed_ms=27.3 ns_per_count=6.51 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=29.798816ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreemap 2^24
+  out| P1 kind=btreemap count=2^24(16777216) input_bytes=10 input=[e1 00 00 00 01 ff 07 00 00 00] elapsed_ms=111.4 ns_per_count=6.64 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=112.757139ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreemap 2^26
+  out| P1 kind=btreemap count=2^26(67108864) input_bytes=10 input=[e4 00 00 00 01 ff 07 00 00 00] elapsed_ms=451.6 ns_per_count=6.73 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=452.660829ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreemap 2^28
+  out| P1 kind=btreemap count=2^28(268435456) input_bytes=11 input=[f0 10 00 00 00 01 ff 07 00 00 00] elapsed_ms=1751.9 ns_per_count=6.53 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=1.755122772s peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 btreemap 2^30
+  out| P1 kind=btreemap count=2^30(1073741824) input_bytes=11 input=[f0 40 00 00 00 01 ff 07 00 00 00] elapsed_ms=7069.8 ns_per_count=6.58 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=7.071220824s peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashmap 2^20
+  out| P1 kind=hashmap count=2^20(1048576) input_bytes=10 input=[e0 10 00 00 01 ff 07 00 00 00] elapsed_ms=30.6 ns_per_count=29.15 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=31.919316ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashmap 2^22
+  out| P1 kind=hashmap count=2^22(4194304) input_bytes=10 input=[e0 40 00 00 01 ff 07 00 00 00] elapsed_ms=122.2 ns_per_count=29.13 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=125.036517ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashmap 2^24
+  out| P1 kind=hashmap count=2^24(16777216) input_bytes=10 input=[e1 00 00 00 01 ff 07 00 00 00] elapsed_ms=500.9 ns_per_count=29.86 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=503.500381ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashmap 2^26
+  out| P1 kind=hashmap count=2^26(67108864) input_bytes=10 input=[e4 00 00 00 01 ff 07 00 00 00] elapsed_ms=1980.7 ns_per_count=29.51 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=1.983779303s peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashmap 2^28
+  out| P1 kind=hashmap count=2^28(268435456) input_bytes=11 input=[f0 10 00 00 00 01 ff 07 00 00 00] elapsed_ms=8036.8 ns_per_count=29.94 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=8.040017446s peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 hashmap 2^30
+  out| P1 kind=hashmap count=2^30(1073741824) input_bytes=11 input=[f0 40 00 00 00 01 ff 07 00 00 00] elapsed_ms=33124.5 ns_per_count=30.85 failed=true error=1 container_len=1 source_remaining=4 contents=[("", 0)]
+  => exit code=Some(0) signal=None wall=33.125944245s peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 counted_btreeset 2^22
+  out| P1 kind=counted_btreeset count=2^22(4194304) input_bytes=10 input=[e0 40 00 00 01 ff 07 00 00 00] elapsed_ms=27.5 ns_per_count=6.55 failed=true error=1 container_len=1 source_remaining=4 default_calls=4194304
+  => exit code=Some(0) signal=None wall=29.83676ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 counted_hashset 2^22
+  out| P1 kind=counted_hashset count=2^22(4194304) input_bytes=10 input=[e0 40 00 00 01 ff 07 00 00 00] elapsed_ms=127.2 ns_per_count=30.34 failed=true error=1 container_len=1 source_remaining=4 default_calls=4194304
+  => exit code=Some(0) signal=None wall=129.3386ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 counted_btreemap 2^22
+  out| P1 kind=counted_btreemap count=2^22(4194304) input_bytes=10 input=[e0 40 00 00 01 ff 07 00 00 00] elapsed_ms=35.0 ns_per_count=8.35 failed=true error=1 container_len=1 source_remaining=4 default_key_calls=4194304
+  => exit code=Some(0) signal=None wall=35.977865ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 counted_hashmap 2^22
+  out| P1 kind=counted_hashmap count=2^22(4194304) input_bytes=10 input=[e0 40 00 00 01 ff 07 00 00 00] elapsed_ms=128.7 ns_per_count=30.68 failed=true error=1 container_len=1 source_remaining=4 default_key_calls=4194304
+  => exit code=Some(0) signal=None wall=131.029444ms peak_rss_seen=2 MiB  (stderr lines=0)
+==== child: p1 vecstring 2^20
+  out| P1 kind=vecstring count=2^20(1048576) input_bytes=10 input=[e0 10 00 00 01 ff 07 00 00 00] elapsed_ms=16.4 ns_per_count=15.67 failed=true error=1 container_len=1048576 source_remaining=4 all_empty=true
+  => exit code=Some(0) signal=None wall=23.077103ms peak_rss_seen=26 MiB  (stderr lines=0)
+==== child: p1 vecstring 2^22
+  out| P1 kind=vecstring count=2^22(4194304) input_bytes=10 input=[e0 40 00 00 01 ff 07 00 00 00] elapsed_ms=71.7 ns_per_count=17.09 failed=true error=1 container_len=4194304 source_remaining=4 all_empty=true
+  => exit code=Some(0) signal=None wall=96.305482ms peak_rss_seen=98 MiB  (stderr lines=0)
+==== child: p2 string 2^29
+  err| START kind=string count=2^29(536870912) as_usize=536870912 input_bytes=8 input=[f0 20 00 00 00 61 62 63]
+  err| thread 'main' (2663836) panicked at <repo>/src/../base/debugging.rs:148:5:
+  err| verify failed at <repo>/src/../misc/serializable.rs, line 733
+  => exit code=Some(101) signal=None wall=384.121692ms peak_rss_seen=514 MiB  (stderr lines=19)
+==== child: p2 string 2^31
+  err| START kind=string count=2^31(2147483648) as_usize=2147483648 input_bytes=8 input=[f0 80 00 00 00 61 62 63]
+  => exit code=None signal=Some(9) wall=569.69028ms peak_rss_seen=769 MiB WATCHDOG: killed at VmRSS=769 MiB after 468.142178ms (stderr lines=1)
+==== child: p2 string 2^40
+  err| START kind=string count=2^40(1099511627776) as_usize=1099511627776 input_bytes=9 input=[f9 00 00 00 00 00 61 62 63]
+  err| memory allocation of 1099511627776 bytes failed
+  => exit code=None signal=Some(6) wall=8.552251ms peak_rss_seen=2 MiB  (stderr lines=3)
+==== child: p2 string 2^62
+  err| START kind=string count=2^62(4611686018427387904) as_usize=4611686018427387904 input_bytes=12 input=[ff 40 00 00 00 00 00 00 00 61 62 63]
+  err| memory allocation of 4611686018427387904 bytes failed
+  => exit code=None signal=Some(6) wall=2.149685ms peak_rss_seen=0 MiB  (stderr lines=3)
+==== child: p2 string -1
+  err| START kind=string count=-1(-1) as_usize=18446744073709551615 input_bytes=4 input=[7f 61 62 63]
+  err| thread 'main' (2663870) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/alloc/src/raw_vec/mod.rs:28:5:
+  err| capacity overflow
+  => exit code=Some(101) signal=None wall=2.128746ms peak_rss_seen=0 MiB  (stderr lines=5)
+==== child: p2 vecu8 2^29
+  err| START kind=vecu8 count=2^29(536870912) as_usize=536870912 input_bytes=8 input=[f0 20 00 00 00 61 62 63]
+  err| thread 'main' (2663873) panicked at <repo>/src/../base/debugging.rs:148:5:
+  err| verify failed at <repo>/src/../misc/serializable.rs, line 733
+  => exit code=Some(101) signal=None wall=2.18437ms peak_rss_seen=0 MiB  (stderr lines=19)
+==== child: p2 vecu8 2^31
+  err| START kind=vecu8 count=2^31(2147483648) as_usize=2147483648 input_bytes=8 input=[f0 80 00 00 00 61 62 63]
+  err| thread 'main' (2663876) panicked at <repo>/src/../base/debugging.rs:148:5:
+  err| verify failed at <repo>/src/../misc/serializable.rs, line 733
+  => exit code=Some(101) signal=None wall=2.146679ms peak_rss_seen=0 MiB  (stderr lines=19)
+==== child: p2 vecu8 2^40
+  err| START kind=vecu8 count=2^40(1099511627776) as_usize=1099511627776 input_bytes=9 input=[f9 00 00 00 00 00 61 62 63]
+  err| memory allocation of 1099511627776 bytes failed
+  => exit code=None signal=Some(6) wall=8.480056ms peak_rss_seen=2 MiB  (stderr lines=3)
+==== child: p2 vecu8 2^62
+  err| START kind=vecu8 count=2^62(4611686018427387904) as_usize=4611686018427387904 input_bytes=12 input=[ff 40 00 00 00 00 00 00 00 61 62 63]
+  err| memory allocation of 4611686018427387904 bytes failed
+  => exit code=None signal=Some(6) wall=2.143644ms peak_rss_seen=0 MiB  (stderr lines=3)
+==== child: p2 vecu8 -1
+  err| START kind=vecu8 count=-1(-1) as_usize=18446744073709551615 input_bytes=4 input=[7f 61 62 63]
+  err| thread 'main' (2663885) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/alloc/src/raw_vec/mod.rs:28:5:
+  err| capacity overflow
+  => exit code=Some(101) signal=None wall=2.120219ms peak_rss_seen=0 MiB  (stderr lines=5)
+==== child: p2 vecstring_eof 2^29
+  err| START kind=vecstring_eof count=2^29(536870912) as_usize=536870912 input_bytes=5 input=[f0 20 00 00 00]
+  err| thread 'main' (2663888) panicked at <repo>/src/../base/debugging.rs:148:5:
+  err| verify failed at <repo>/src/../misc/serializable.rs, line 758
+  => exit code=Some(101) signal=None wall=2.17904ms peak_rss_seen=0 MiB  (stderr lines=22)
+==== child: p2 vecstring_eof 2^31
+  err| START kind=vecstring_eof count=2^31(2147483648) as_usize=2147483648 input_bytes=5 input=[f0 80 00 00 00]
+  err| thread 'main' (2663891) panicked at <repo>/src/../base/debugging.rs:148:5:
+  err| verify failed at <repo>/src/../misc/serializable.rs, line 758
+  => exit code=Some(101) signal=None wall=2.168209ms peak_rss_seen=0 MiB  (stderr lines=22)
+==== child: p2 vecstring_eof 2^40
+  err| START kind=vecstring_eof count=2^40(1099511627776) as_usize=1099511627776 input_bytes=6 input=[f9 00 00 00 00 00]
+  err| memory allocation of 26388279066624 bytes failed
+  => exit code=None signal=Some(6) wall=8.529779ms peak_rss_seen=2 MiB  (stderr lines=3)
+==== child: p2 vecstring_eof 2^62
+  err| START kind=vecstring_eof count=2^62(4611686018427387904) as_usize=4611686018427387904 input_bytes=9 input=[ff 40 00 00 00 00 00 00 00]
+  err| thread 'main' (2663897) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/alloc/src/raw_vec/mod.rs:28:5:
+  err| capacity overflow
+  => exit code=Some(101) signal=None wall=2.155886ms peak_rss_seen=0 MiB  (stderr lines=5)
+==== child: p2 vecstring_eof -1
+  err| START kind=vecstring_eof count=-1(-1) as_usize=18446744073709551615 input_bytes=1 input=[7f]
+  err| thread 'main' (2663900) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/alloc/src/raw_vec/mod.rs:28:5:
+  err| capacity overflow
+  => exit code=Some(101) signal=None wall=2.137863ms peak_rss_seen=0 MiB  (stderr lines=5)
+==== child: p2 vecstring_bad 2^29
+  err| START kind=vecstring_bad count=2^29(536870912) as_usize=536870912 input_bytes=11 input=[f0 20 00 00 00 01 ff 07 00 00 00]
+  => exit code=None signal=Some(9) wall=629.308807ms peak_rss_seen=769 MiB WATCHDOG: killed at VmRSS=769 MiB after 529.773022ms (stderr lines=1)
+==== child: p2 vecstring_bad 2^31
+  err| START kind=vecstring_bad count=2^31(2147483648) as_usize=2147483648 input_bytes=11 input=[f0 80 00 00 00 01 ff 07 00 00 00]
+  => exit code=None signal=Some(9) wall=714.607621ms peak_rss_seen=769 MiB WATCHDOG: killed at VmRSS=769 MiB after 594.339714ms (stderr lines=1)
+==== child: p2 vecstring_bad 2^40
+  err| START kind=vecstring_bad count=2^40(1099511627776) as_usize=1099511627776 input_bytes=12 input=[f9 00 00 00 00 00 01 ff 07 00 00 00]
+  err| memory allocation of 26388279066624 bytes failed
+  => exit code=None signal=Some(6) wall=4.24091ms peak_rss_seen=2 MiB  (stderr lines=3)
+==== child: p2 vecstring_bad 2^62
+  err| START kind=vecstring_bad count=2^62(4611686018427387904) as_usize=4611686018427387904 input_bytes=15 input=[ff 40 00 00 00 00 00 00 00 01 ff 07 00 00 00]
+  err| thread 'main' (2663974) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/alloc/src/raw_vec/mod.rs:28:5:
+  err| capacity overflow
+  => exit code=Some(101) signal=None wall=2.140257ms peak_rss_seen=0 MiB  (stderr lines=5)
+==== child: p2 vecstring_bad -1
+  err| START kind=vecstring_bad count=-1(-1) as_usize=18446744073709551615 input_bytes=7 input=[7f 01 ff 07 00 00 00]
+  err| thread 'main' (2663977) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/alloc/src/raw_vec/mod.rs:28:5:
+  err| capacity overflow
+  => exit code=Some(101) signal=None wall=2.13102ms peak_rss_seen=0 MiB  (stderr lines=5)
+==== child: p3 control 2^30
+  out| D [<unknown>:0] 2026-11-29 19:47:41.980 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:41.980 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:41.980 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:41.980 | Server: generated instance_id=5513572224533651106
+  out| D [<unknown>:0] 2026-11-29 19:47:41.980 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:41.980 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:41.980 | create a fiber scheduler
+  out| P3 mode=control warm: A ping latency=Some(262.934µs); B baseline ping latencies=[Some(312.737µs), Some(288.451µs), Some(279.795µs), Some(259.286µs), Some(268.363µs)]
+  out| P3 mode=control sent request rpc_id=0xe00072 on connection A, argument bytes=7 (count=2^30)
+  out| P3 handler started 40.306µs after send, in_fiber=false, server thread=ThreadId(2)
+  out| P3 handler decode took 9.107µs (server-side), ar.failed()=false, set.len()=3, request.src.remaining()=0
+  out| P3 B's ping (value 99) handled 60.053µs after B sent it, on server thread ThreadId(2); relative to evil decode end: Some("+50.290689ms after decode end")
+  out| P3 B client-side ping latency=Some(268.534µs) (error_code=0)
+  out| P3 evil reply ready Some(90ns) after handler measurement ended; total since send 50.576586ms; error_code=0
+  out| P3 control reply value=3
+  out| P3 B ping after the stall: latency=Some(276.9µs)
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] Called from TID=2663981
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] Sending CmdShutdown
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] CmdShutdown sent
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] Acquiring join_handle lock...
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] join_handle lock acquired
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] Calling thread.join()...
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | server@127.0.0.1:0 close ServerConnection
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | server@127.0.0.1:0 close ServerConnection
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread] driver stopped, tearing down
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread] poll thread exiting
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [Reactor::~Reactor] Starting destruction, all_events_.len()=0, fibers_.size()=0
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [Reactor::~Reactor] Destructor body complete, about to destroy member variables
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] thread.join() completed!
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] Released join_handle lock
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] Complete
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] Called from TID=2663981
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] Sending CmdShutdown
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] CmdShutdown sent
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] Acquiring join_handle lock...
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] join_handle lock acquired
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread::shutdown] Calling thread.join()...
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread] driver stopped, tearing down
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [PollThread] poll thread exiting
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [Reactor::~Reactor] Starting destruction, all_events_.len()=0, fibers_.size()=0
+  out| D [<unknown>:0] 2026-11-29 19:47:42.034 | [Reactor::~Reactor] Destructor body complete, about to destroy member variables
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] thread.join() completed!
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Released join_handle lock
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Complete
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Called from TID=2663981
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Sending CmdShutdown
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] CmdShutdown sent
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Acquiring join_handle lock...
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] join_handle lock acquired
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Calling thread.join()...
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread] driver stopped, tearing down
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread] poll thread exiting
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [Reactor::~Reactor] Starting destruction, all_events_.len()=0, fibers_.size()=0
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [Reactor::~Reactor] Destructor body complete, about to destroy member variables
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] thread.join() completed!
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Released join_handle lock
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Complete
+  out| P3 mode=control done
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::~PollThread] Destructor called from TID=2663981
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Called from TID=2663981
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Already called, returning
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::~PollThread] Destructor complete
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::~PollThread] Destructor called from TID=2663981
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Called from TID=2663981
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Already called, returning
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::~PollThread] Destructor complete
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::~PollThread] Destructor called from TID=2663981
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Called from TID=2663981
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::shutdown] Already called, returning
+  out| D [<unknown>:0] 2026-11-29 19:47:42.035 | [PollThread::~PollThread] Destructor complete
+  => exit code=Some(0) signal=None wall=57.43082ms peak_rss_seen=4 MiB  (stderr lines=0)
+==== child: p3 fast 2^30
+  out| D [<unknown>:0] 2026-11-29 19:47:42.038 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:42.038 | Server: generated instance_id=2419036566360184488
+  out| D [<unknown>:0] 2026-11-29 19:47:42.038 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:42.038 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:42.038 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:42.038 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:42.038 | create a fiber scheduler
+  out| P3 mode=fast warm: A ping latency=Some(257.944µs); B baseline ping latencies=[Some(256.702µs), Some(257.393µs), Some(256.932µs), Some(256.081µs), Some(256.111µs)]
+  out| P3 mode=fast sent request rpc_id=0xe00072 on connection A, argument bytes=7 (count=2^30)
+  out| P3 handler started 25.468µs after send, in_fiber=false, server thread=ThreadId(2)
+  out| P3 handler decode took 5.462740593s (server-side), ar.failed()=true, set.len()=1, request.src.remaining()=0
+  out| P3 B's ping (value 99) handled 5.412750499s after B sent it, on server thread ThreadId(2); relative to evil decode end: Some("+97.944µs after decode end")
+  out| P3 B client-side ping latency=Some(5.412880443s) (error_code=0)
+  out| P3 evil reply ready Some(110ns) after handler measurement ended; total since send 5.46303165s; error_code=22
+  out| P3 B ping after the stall: latency=Some(283.563µs)
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | server@127.0.0.1:0 close ServerConnection
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | [PollThread::shutdown] Called from TID=2663988
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | [PollThread::shutdown] Sending CmdShutdown
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | [PollThread::shutdown] CmdShutdown sent
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | [PollThread::shutdown] Acquiring join_handle lock...
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | [PollThread::shutdown] join_handle lock acquired
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | [PollThread] driver stopped, tearing down
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | [PollThread::shutdown] Calling thread.join()...
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | [PollThread] poll thread exiting
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | [Reactor::~Reactor] Starting destruction, all_events_.len()=0, fibers_.size()=0
+  out| D [<unknown>:0] 2026-11-29 19:47:47.504 | [Reactor::~Reactor] Destructor body complete, about to destroy member variables
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | server@127.0.0.1:0 close ServerConnection
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] thread.join() completed!
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Released join_handle lock
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Complete
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Called from TID=2663988
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Sending CmdShutdown
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] CmdShutdown sent
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Acquiring join_handle lock...
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] join_handle lock acquired
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Calling thread.join()...
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread] driver stopped, tearing down
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread] poll thread exiting
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [Reactor::~Reactor] Starting destruction, all_events_.len()=0, fibers_.size()=0
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [Reactor::~Reactor] Destructor body complete, about to destroy member variables
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] thread.join() completed!
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Released join_handle lock
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Complete
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Called from TID=2663988
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Sending CmdShutdown
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] CmdShutdown sent
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Acquiring join_handle lock...
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] join_handle lock acquired
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Calling thread.join()...
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread] driver stopped, tearing down
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread] poll thread exiting
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [Reactor::~Reactor] Starting destruction, all_events_.len()=0, fibers_.size()=0
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [Reactor::~Reactor] Destructor body complete, about to destroy member variables
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] thread.join() completed!
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Released join_handle lock
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Complete
+  out| P3 mode=fast done
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::~PollThread] Destructor called from TID=2663988
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Called from TID=2663988
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Already called, returning
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::~PollThread] Destructor complete
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::~PollThread] Destructor called from TID=2663988
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Called from TID=2663988
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Already called, returning
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::~PollThread] Destructor complete
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::~PollThread] Destructor called from TID=2663988
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Called from TID=2663988
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::shutdown] Already called, returning
+  out| D [<unknown>:0] 2026-11-29 19:47:47.505 | [PollThread::~PollThread] Destructor complete
+  => exit code=Some(0) signal=None wall=5.470383288s peak_rss_seen=3 MiB  (stderr lines=0)
+==== child: p3 fiber 2^30
+  out| D [<unknown>:0] 2026-11-29 19:47:47.509 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:47.509 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:47.509 | Server: generated instance_id=4856667860567519879
+  out| D [<unknown>:0] 2026-11-29 19:47:47.509 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:47.509 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:47.509 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:47.509 | create a fiber scheduler
+  out| P3 mode=fiber warm: A ping latency=Some(227.497µs); B baseline ping latencies=[Some(271.7µs), Some(276.979µs), Some(269.045µs), Some(276.189µs), Some(271.48µs)]
+  out| P3 mode=fiber sent request rpc_id=0xe00073 on connection A, argument bytes=7 (count=2^30)
+  out| P3 handler started 82.294µs after send, in_fiber=true, server thread=ThreadId(2)
+  out| P3 handler decode took 5.469040455s (server-side), ar.failed()=true, set.len()=1, request.src.remaining()=0
+  out| P3 B's ping (value 99) handled 5.419026705s after B sent it, on server thread ThreadId(2); relative to evil decode end: Some("+173.566µs after decode end")
+  out| P3 B client-side ping latency=Some(5.419281955s) (error_code=0)
+  out| P3 evil reply ready Some(261ns) after handler measurement ended; total since send 5.469590036s; error_code=22
+  out| P3 B ping after the stall: latency=Some(296.737µs)
+  out| D [<unknown>:0] 2026-11-29 19:47:52.982 | [PollThread::shutdown] Called from TID=2664513
+  out| D [<unknown>:0] 2026-11-29 19:47:52.982 | [PollThread::shutdown] Sending CmdShutdown
+  out| D [<unknown>:0] 2026-11-29 19:47:52.982 | [PollThread::shutdown] CmdShutdown sent
+  out| D [<unknown>:0] 2026-11-29 19:47:52.982 | [PollThread::shutdown] Acquiring join_handle lock...
+  out| D [<unknown>:0] 2026-11-29 19:47:52.982 | [PollThread::shutdown] join_handle lock acquired
+  out| D [<unknown>:0] 2026-11-29 19:47:52.982 | [PollThread::shutdown] Calling thread.join()...
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | server@127.0.0.1:0 close ServerConnection
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | server@127.0.0.1:0 close ServerConnection
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread] driver stopped, tearing down
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread] poll thread exiting
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [Reactor::~Reactor] Starting destruction, all_events_.len()=0, fibers_.size()=0
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [Reactor::~Reactor] Destructor body complete, about to destroy member variables
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] thread.join() completed!
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Released join_handle lock
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Complete
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Called from TID=2664513
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Sending CmdShutdown
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] CmdShutdown sent
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Acquiring join_handle lock...
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] join_handle lock acquired
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Calling thread.join()...
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread] driver stopped, tearing down
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread] poll thread exiting
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [Reactor::~Reactor] Starting destruction, all_events_.len()=0, fibers_.size()=0
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [Reactor::~Reactor] Destructor body complete, about to destroy member variables
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] thread.join() completed!
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Released join_handle lock
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Complete
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Called from TID=2664513
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Sending CmdShutdown
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] CmdShutdown sent
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Acquiring join_handle lock...
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] join_handle lock acquired
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread::shutdown] Calling thread.join()...
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread] driver stopped, tearing down
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [PollThread] poll thread exiting
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [Reactor::~Reactor] Starting destruction, all_events_.len()=0, fibers_.size()=0
+  out| D [<unknown>:0] 2026-11-29 19:47:52.983 | [Reactor::~Reactor] Destructor body complete, about to destroy member variables
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::shutdown] thread.join() completed!
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::shutdown] Released join_handle lock
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::shutdown] Complete
+  out| P3 mode=fiber done
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::~PollThread] Destructor called from TID=2664513
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::shutdown] Called from TID=2664513
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::shutdown] Already called, returning
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::~PollThread] Destructor complete
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::~PollThread] Destructor called from TID=2664513
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::shutdown] Called from TID=2664513
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::shutdown] Already called, returning
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::~PollThread] Destructor complete
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::~PollThread] Destructor called from TID=2664513
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::shutdown] Called from TID=2664513
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::shutdown] Already called, returning
+  out| D [<unknown>:0] 2026-11-29 19:47:52.984 | [PollThread::~PollThread] Destructor complete
+  => exit code=Some(0) signal=None wall=5.477214356s peak_rss_seen=4 MiB  (stderr lines=0)
+==== child: p3 vecfast -1
+  out| D [<unknown>:0] 2026-11-29 19:47:52.989 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:52.989 | Server: generated instance_id=4886236176489401909
+  out| D [<unknown>:0] 2026-11-29 19:47:52.989 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:52.989 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:52.989 | create a fiber scheduler
+  out| F [<unknown>:0] 2026-11-29 19:47:52.990 | [PollThread] a task on the poll thread panicked; aborting, as the poll thread always has
+  err| CLIENT warm ping latency=Some(302.568µs)
+  err| CLIENT sending rpc=0xe00074 argument=[7f] (count=-1)
+  err| SERVER handler rpc=0xe00074 in_fiber=false decoding Vec<String>...
+  err| thread '<unnamed>' (2664786) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/alloc/src/raw_vec/mod.rs:28:5:
+  err| capacity overflow
+  => exit code=None signal=Some(6) wall=4.234838ms peak_rss_seen=0 MiB  (stderr lines=7)
+==== child: p3 vecfast 2^62
+  out| D [<unknown>:0] 2026-11-29 19:47:52.994 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:52.994 | Server: generated instance_id=4718893210410432752
+  out| D [<unknown>:0] 2026-11-29 19:47:52.994 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:52.995 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:52.995 | create a fiber scheduler
+  out| F [<unknown>:0] 2026-11-29 19:47:52.996 | [PollThread] a task on the poll thread panicked; aborting, as the poll thread always has
+  err| CLIENT warm ping latency=Some(271.38µs)
+  err| CLIENT sending rpc=0xe00074 argument=[ff 40 00 00 00 00 00 00 00] (count=2^62)
+  err| SERVER handler rpc=0xe00074 in_fiber=false decoding Vec<String>...
+  err| thread '<unnamed>' (2664791) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/alloc/src/raw_vec/mod.rs:28:5:
+  err| capacity overflow
+  => exit code=None signal=Some(6) wall=4.232063ms peak_rss_seen=3 MiB  (stderr lines=7)
+==== child: p3 vecfast 2^40
+  out| D [<unknown>:0] 2026-11-29 19:47:52.999 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:52.999 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:52.999 | Server: generated instance_id=1617958954308521436
+  out| D [<unknown>:0] 2026-11-29 19:47:52.999 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:52.000 | create a fiber scheduler
+  err| CLIENT warm ping latency=Some(294.673µs)
+  err| CLIENT sending rpc=0xe00074 argument=[f9 00 00 00 00 00] (count=2^40)
+  err| SERVER handler rpc=0xe00074 in_fiber=false decoding Vec<String>...
+  err| memory allocation of 26388279066624 bytes failed
+  => exit code=None signal=Some(6) wall=16.970402ms peak_rss_seen=3 MiB  (stderr lines=5)
+==== child: p3 vecfiber -1
+  out| D [<unknown>:0] 2026-11-29 19:47:53.017 | Server: generated instance_id=6266562968420432143
+  out| D [<unknown>:0] 2026-11-29 19:47:53.017 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:53.017 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:53.017 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:53.017 | create a fiber scheduler
+  err| CLIENT warm ping latency=Some(259.778µs)
+  err| CLIENT sending rpc=0xe00075 argument=[7f] (count=-1)
+  err| SERVER handler rpc=0xe00075 in_fiber=true decoding Vec<String>...
+  err| thread '<unnamed>' (2664810) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/alloc/src/raw_vec/mod.rs:28:5:
+  err| capacity overflow
+  err| thread '<unnamed>' (2664810) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/core/src/panicking.rs:225:5:
+  err| thread caused non-unwinding panic. aborting.
+  => exit code=None signal=Some(6) wall=23.424445ms peak_rss_seen=20 MiB  (stderr lines=54)
+==== child: p3 vecfiber 2^62
+  out| D [<unknown>:0] 2026-11-29 19:47:53.041 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:53.041 | Server: generated instance_id=8088305858219315402
+  out| D [<unknown>:0] 2026-11-29 19:47:53.041 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:53.041 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:53.041 | create a fiber scheduler
+  err| CLIENT warm ping latency=Some(258.646µs)
+  err| CLIENT sending rpc=0xe00075 argument=[ff 40 00 00 00 00 00 00 00] (count=2^62)
+  err| SERVER handler rpc=0xe00075 in_fiber=true decoding Vec<String>...
+  err| thread '<unnamed>' (2664815) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/alloc/src/raw_vec/mod.rs:28:5:
+  err| capacity overflow
+  err| thread '<unnamed>' (2664815) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/core/src/panicking.rs:225:5:
+  err| thread caused non-unwinding panic. aborting.
+  => exit code=None signal=Some(6) wall=23.402955ms peak_rss_seen=19 MiB  (stderr lines=54)
+==== child: p3 vecfiber 2^40
+  out| D [<unknown>:0] 2026-11-29 19:47:53.065 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:53.065 | [PollThread] starting its Lion runtime
+  out| D [<unknown>:0] 2026-11-29 19:47:53.065 | Server: generated instance_id=6770597731236331997
+  out| D [<unknown>:0] 2026-11-29 19:47:53.065 | create a fiber scheduler
+  out| D [<unknown>:0] 2026-11-29 19:47:53.065 | create a fiber scheduler
+  err| CLIENT warm ping latency=Some(257.634µs)
+  err| CLIENT sending rpc=0xe00075 argument=[f9 00 00 00 00 00] (count=2^40)
+  err| SERVER handler rpc=0xe00075 in_fiber=true decoding Vec<String>...
+  err| memory allocation of 26388279066624 bytes failed
+  => exit code=None signal=Some(6) wall=10.684012ms peak_rss_seen=3 MiB  (stderr lines=5)

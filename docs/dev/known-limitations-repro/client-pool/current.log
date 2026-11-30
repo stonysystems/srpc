@@ -1,0 +1,304 @@
+# client-pool: ./run.sh (full matrix: s1 x7, s2 x3, s3 x3, s4, s4b, s5a, s5b/s5c in dev and release)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+=== debug s1 0 26 0
+pool config: min_connections=1 health_check_enabled=true unhealthy_threshold_percent=50 min_requests_for_health=10
+prompt (sequential): codes={}
+server holds 26 requests
+before get_client: c1 sent=26 completed=0 failed=0 timed_out=0 in_flight=26 success_rate_percent=0 avg_latency_us=0 state=CONNECTED
+before get_client: healthy_count=0
+I [<unknown>:0] 2026-11-29 19:42:45.646 | ClientPool: all clients to 127.0.0.1:36687 failed, recreating connections
+get_client took 764.575µs
+after get_client: same_client=false c1.connected=false c1.state=DISCONNECTED total_client_count=1
+held futures within 3 s of get_client: {"error=107": 26}
+late release of still-held requests: replied=0 gone=26
+held futures after late release: {"error=107": 26}
+c2 FAST request error=0
+final: c1 sent=26 completed=0 failed=0 timed_out=0 in_flight=0 success_rate_percent=0 avg_latency_us=0
+DONE
+EXIT_STATUS=0 WALL=0.01s
+=== debug s1 10 16 0
+pool config: min_connections=1 health_check_enabled=true unhealthy_threshold_percent=50 min_requests_for_health=10
+prompt (sequential): codes={0: 10}
+server holds 16 requests
+before get_client: c1 sent=26 completed=10 failed=0 timed_out=0 in_flight=16 success_rate_percent=38 avg_latency_us=0 state=CONNECTED
+before get_client: healthy_count=0
+I [<unknown>:0] 2026-11-29 19:42:45.713 | ClientPool: all clients to 127.0.0.1:36117 failed, recreating connections
+get_client took 886.282µs
+after get_client: same_client=false c1.connected=false c1.state=DISCONNECTED total_client_count=1
+held futures within 3 s of get_client: {"error=107": 16}
+late release of still-held requests: replied=0 gone=16
+held futures after late release: {"error=107": 16}
+c2 FAST request error=0
+final: c1 sent=26 completed=10 failed=0 timed_out=0 in_flight=0 success_rate_percent=38 avg_latency_us=0
+DONE
+EXIT_STATUS=0 WALL=0.06s
+=== debug s1 15 21 0
+pool config: min_connections=1 health_check_enabled=true unhealthy_threshold_percent=50 min_requests_for_health=10
+prompt (sequential): codes={0: 15}
+server holds 21 requests
+before get_client: c1 sent=36 completed=15 failed=0 timed_out=0 in_flight=21 success_rate_percent=41 avg_latency_us=0 state=CONNECTED
+before get_client: healthy_count=0
+I [<unknown>:0] 2026-11-29 19:42:45.789 | ClientPool: all clients to 127.0.0.1:44635 failed, recreating connections
+get_client took 1.053667ms
+after get_client: same_client=false c1.connected=false c1.state=DISCONNECTED total_client_count=1
+held futures within 3 s of get_client: {"error=107": 21}
+late release of still-held requests: replied=0 gone=21
+held futures after late release: {"error=107": 21}
+c2 FAST request error=0
+final: c1 sent=36 completed=15 failed=0 timed_out=0 in_flight=0 success_rate_percent=41 avg_latency_us=0
+DONE
+EXIT_STATUS=0 WALL=0.07s
+=== debug s1 26 0 0 1
+pool config: min_connections=1 health_check_enabled=true unhealthy_threshold_percent=50 min_requests_for_health=10
+prompt (pipelined, then all awaited): {"error=0": 26}
+server holds 0 requests
+before get_client: c1 sent=26 completed=26 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0 state=CONNECTED
+before get_client: healthy_count=1
+get_client took 3.817µs
+after get_client: same_client=true c1.connected=true c1.state=CONNECTED total_client_count=1
+held futures within 3 s of get_client: {}
+late release of still-held requests: replied=0 gone=0
+held futures after late release: {}
+c2 FAST request error=0
+final: c1 sent=27 completed=27 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+DONE
+EXIT_STATUS=0 WALL=0.01s
+=== debug s1 0 26 1
+pool config: min_connections=1 health_check_enabled=true unhealthy_threshold_percent=50 min_requests_for_health=10
+prompt (sequential): codes={}
+server holds 26 requests
+released before get_client: replied=26 gone=0
+held futures after release: {"error=0": 26}
+before get_client: c1 sent=26 completed=26 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0 state=CONNECTED
+before get_client: healthy_count=1
+get_client took 4.639µs
+after get_client: same_client=true c1.connected=true c1.state=CONNECTED total_client_count=1
+held futures within 3 s of get_client: {"error=0": 26}
+late release of still-held requests: replied=0 gone=0
+held futures after late release: {"error=0": 26}
+c2 FAST request error=0
+final: c1 sent=27 completed=27 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+DONE
+EXIT_STATUS=0 WALL=0.01s
+=== debug s1 0 9 0
+pool config: min_connections=1 health_check_enabled=true unhealthy_threshold_percent=50 min_requests_for_health=10
+prompt (sequential): codes={}
+server holds 9 requests
+before get_client: c1 sent=9 completed=0 failed=0 timed_out=0 in_flight=9 success_rate_percent=0 avg_latency_us=0 state=CONNECTED
+before get_client: healthy_count=1
+get_client took 3.597µs
+after get_client: same_client=true c1.connected=true c1.state=CONNECTED total_client_count=1
+held futures within 3 s of get_client: {"pending": 9}
+late release of still-held requests: replied=9 gone=0
+held futures after late release: {"error=0": 9}
+c2 FAST request error=0
+final: c1 sent=10 completed=10 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+DONE
+EXIT_STATUS=0 WALL=3.01s
+=== debug s1 10 9 0
+pool config: min_connections=1 health_check_enabled=true unhealthy_threshold_percent=50 min_requests_for_health=10
+prompt (sequential): codes={0: 10}
+server holds 9 requests
+before get_client: c1 sent=19 completed=10 failed=0 timed_out=0 in_flight=9 success_rate_percent=52 avg_latency_us=0 state=CONNECTED
+before get_client: healthy_count=1
+get_client took 4.348µs
+after get_client: same_client=true c1.connected=true c1.state=CONNECTED total_client_count=1
+held futures within 3 s of get_client: {"pending": 9}
+late release of still-held requests: replied=9 gone=0
+held futures after late release: {"error=0": 9}
+c2 FAST request error=0
+final: c1 sent=20 completed=20 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+DONE
+EXIT_STATUS=0 WALL=3.11s
+=== debug s2 err 26
+26 sequential err replies: codes={2: 26}
+after replies, before any in-flight probe: c1 sent=26 completed=0 failed=26 timed_out=0 in_flight=0 success_rate_percent=0 avg_latency_us=0 healthy_count=0
+before get_client: c1 sent=27 completed=0 failed=26 timed_out=0 in_flight=1 success_rate_percent=0 avg_latency_us=0 healthy_count=0
+I [<unknown>:0] 2026-11-29 19:42:51.999 | ClientPool: all clients to 127.0.0.1:38005 failed, recreating connections
+after get_client: same_client=false c1.connected=false c1.state=DISCONNECTED
+in-flight request within 3 s: {"error=107": 1}
+late release: replied=0 gone=1
+in-flight request after late release: {"error=107": 1}
+I [<unknown>:0] 2026-11-29 19:42:52.029 | ClientPool: all clients to 127.0.0.1:38005 failed, recreating connections
+second round: after 26 more err replies on c2, get_client same_as_c2=false c2.state=DISCONNECTED
+DONE
+EXIT_STATUS=0 WALL=0.07s
+=== debug s2 err 10
+10 sequential err replies: codes={2: 10}
+after replies, before any in-flight probe: c1 sent=10 completed=0 failed=10 timed_out=0 in_flight=0 success_rate_percent=0 avg_latency_us=0 healthy_count=0
+before get_client: c1 sent=11 completed=0 failed=10 timed_out=0 in_flight=1 success_rate_percent=0 avg_latency_us=0 healthy_count=0
+I [<unknown>:0] 2026-11-29 19:42:52.056 | ClientPool: all clients to 127.0.0.1:37287 failed, recreating connections
+after get_client: same_client=false c1.connected=false c1.state=DISCONNECTED
+in-flight request within 3 s: {"error=107": 1}
+late release: replied=0 gone=1
+in-flight request after late release: {"error=107": 1}
+I [<unknown>:0] 2026-11-29 19:42:52.068 | ClientPool: all clients to 127.0.0.1:37287 failed, recreating connections
+second round: after 10 more err replies on c2, get_client same_as_c2=false c2.state=DISCONNECTED
+DONE
+EXIT_STATUS=0 WALL=0.03s
+=== debug s2 ok 26
+26 sequential ok replies: codes={0: 26}
+after replies, before any in-flight probe: c1 sent=26 completed=26 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0 healthy_count=1
+before get_client: c1 sent=27 completed=26 failed=0 timed_out=0 in_flight=1 success_rate_percent=96 avg_latency_us=0 healthy_count=1
+after get_client: same_client=true c1.connected=true c1.state=CONNECTED
+in-flight request within 3 s: {"pending": 1}
+late release: replied=1 gone=0
+in-flight request after late release: {"error=0": 1}
+DONE
+EXIT_STATUS=0 WALL=3.04s
+=== debug s3 control
+control: get_client(B) with nothing else running: [4.389µs, 1.663µs, 1.653µs, 1.593µs, 1.573µs]
+A: state before get_client(A) = CONNECTED
+get_client(B) [healthy address] started at 300.222681ms, returned at 300.249711ms, took 26.59µs, same_client=true
+get_client(A) [down address] started at 210.375µs, returned at 228.158µs, took 17.783µs, got_client=true
+get_client(B) afterwards: 2.304µs
+DONE
+EXIT_STATUS=0 WALL=0.31s
+=== debug s3 closed
+control: get_client(B) with nothing else running: [4.418µs, 1.322µs, 1.262µs, 1.283µs, 1.272µs]
+A: user close(); reached DISCONNECTED=true
+A: port now refuses connections
+A: state before get_client(A) = DISCONNECTED
+I [<unknown>:0] 2026-11-29 19:42:55.468 | ClientPool: client to 127.0.0.1:42769 in state DISCONNECTED, attempting reconnect
+W [<unknown>:0] 2026-11-29 19:43:30.118 | ClientPool: reconnect to 127.0.0.1:42769 failed
+I [<unknown>:0] 2026-11-29 19:43:30.118 | ClientPool: all clients to 127.0.0.1:42769 failed, recreating connections
+W [<unknown>:0] 2026-11-29 19:43:30.119 | ClientPool: failed to create new connection to 127.0.0.1:42769
+get_client(B) [healthy address] started at 300.28144ms, returned at 34.652119112s, took 34.351837321s, same_client=true
+get_client(A) [down address] started at 225.473µs, returned at 34.652005639s, took 34.651780166s, got_client=false
+get_client(B) afterwards: 2.925µs
+DONE
+EXIT_STATUS=0 WALL=34.68s
+=== debug s3 failed
+control: get_client(B) with nothing else running: [4.468µs, 1.423µs, 1.302µs, 1.372µs, 1.353µs]
+A: port now refuses connections
+A: state=FAILED reconnecting=false (default policy restored)
+A: state before get_client(A) = FAILED
+I [<unknown>:0] 2026-11-29 19:43:30.337 | ClientPool: client to 127.0.0.1:42803 in state FAILED, attempting reconnect
+W [<unknown>:0] 2026-11-29 19:44:00.936 | ClientPool: reconnect to 127.0.0.1:42803 failed
+I [<unknown>:0] 2026-11-29 19:44:00.936 | ClientPool: all clients to 127.0.0.1:42803 failed, recreating connections
+W [<unknown>:0] 2026-11-29 19:44:00.938 | ClientPool: failed to create new connection to 127.0.0.1:42803
+get_client(B) [healthy address] started at 300.168878ms, returned at 30.601286311s, took 30.301117002s, same_client=true
+get_client(A) [down address] started at 197.551µs, returned at 30.601168961s, took 30.60097141s, got_client=false
+get_client(B) afterwards: 2.805µs
+DONE
+EXIT_STATUS=0 WALL=30.81s
+=== debug s4
+
+a1: after 10 FAST replies, each followed by record_request_completed_with_latency: sent=10 completed=20 failed=0 timed_out=0 in_flight=0 success_rate_percent=200 avg_latency_us=561
+a1: measured true average latency = 1123 us; min=1080 max=1178
+a2: after 5 HOLD requests (5 truly outstanding): sent=15 completed=20 failed=0 timed_out=0 in_flight=5 success_rate_percent=133 avg_latency_us=561
+a3: after 5 more sampled FAST replies (5 HOLD still outstanding): sent=20 completed=30 failed=0 timed_out=0 in_flight=0 success_rate_percent=150 avg_latency_us=560
+a3: server still holds 5 requests; held futures ready? {"pending": 5}
+a4: with 21 outstanding requests: sent=36 completed=30 failed=0 timed_out=0 in_flight=16 success_rate_percent=83 avg_latency_us=560 -> pool healthy_count=1
+a4: get_client same_client=true (without the samples this traffic is 15 completed / 36 sent = 41%; twin: s1 15 21 0)
+b0: ROUND_ROBIN, 30 get_client calls -> client index histogram {0: 10, 1: 10, 2: 10}
+b1: LEAST_LATENCY, no completions anywhere -> {0: 30}
+b2: one ordinary FAST completion on client 2 -> sent=1 completed=1 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+b2: LEAST_LATENCY -> {2: 30}
+b3: client 0 (ordinary completions only): sent=3 completed=3 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+b3: client 1 (ordinary completions only): sent=3 completed=3 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+b3: client 2 (ordinary completions only): sent=1 completed=1 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+b3: LEAST_LATENCY, every client has ordinary completions -> {0: 30}
+b4: client 0: sent=6 completed=9 failed=0 timed_out=0 in_flight=0 success_rate_percent=150 avg_latency_us=366 min_latency_us=1091
+b4: client 1: sent=6 completed=9 failed=0 timed_out=0 in_flight=0 success_rate_percent=150 avg_latency_us=372 min_latency_us=1106
+b4: client 2: sent=1 completed=1 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0 min_latency_us=0
+b4: LEAST_LATENCY, clients 0,1 sampled, client 2 unsampled -> {2: 30}
+b5: client 0: sent=6 completed=9 failed=0 timed_out=0 in_flight=0 success_rate_percent=150 avg_latency_us=366
+b5: client 1: sent=6 completed=9 failed=0 timed_out=0 in_flight=0 success_rate_percent=150 avg_latency_us=372
+b5: client 2: sent=4 completed=7 failed=0 timed_out=0 in_flight=0 success_rate_percent=175 avg_latency_us=469
+b5: LEAST_LATENCY with every client sampled -> {0: 30}
+DONE
+EXIT_STATUS=0 WALL=0.18s
+=== debug s4b
+client 0: sent=0 completed=0 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+client 1: sent=1 completed=1 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+client 2: sent=5 completed=5 failed=0 timed_out=0 in_flight=0 success_rate_percent=100 avg_latency_us=0
+LEAST_LATENCY -> {1: 30}
+DONE
+EXIT_STATUS=0 WALL=0.02s
+=== debug s5a
+idle_timeout_ms=300000
+now: monotonic_ms=5385930389 epoch_ms=1795999441208
+client 0: in_flight=2 is_idle(300000, monotonic)=false is_idle(300000, epoch)=true
+client 1: in_flight=2 is_idle(300000, monotonic)=false is_idle(300000, epoch)=true
+client 2: in_flight=2 is_idle(300000, monotonic)=false is_idle(300000, epoch)=true
+with min_connections=3 (the populated count): close_idle_clients(addr, epoch now) closed 0
+min_connections lowered to 1
+close_idle_clients(addr, monotonic now) closed 0
+close_all_idle(monotonic now) closed 0
+close_idle_clients(addr, epoch now) closed 2
+client 0: state=DISCONNECTED connected=false
+client 1: state=DISCONNECTING connected=false
+client 2: state=CONNECTED connected=true
+client 0 held futures within 3 s: {"error=107": 2}
+client 1 held futures within 3 s: {"error=107": 2}
+client 2 held futures within 3 s: {"pending": 2}
+total_client_count=1
+DONE
+EXIT_STATUS=0 WALL=3.06s
+=== debug s5b
+sampled now_ms=5385933404 20 ms before a request; now=5385933425 
+overflow-checks build: true
+
+thread 'main' (2641113) panicked at <repo>/src/../rpc/client.rs:1548:9:
+attempt to subtract with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Client::is_idle(300000, earlier_now) PANICKED: attempt to subtract with overflow
+
+thread 'main' (2641113) panicked at <repo>/src/../rpc/client.rs:1548:9:
+attempt to subtract with overflow
+Client::is_idle(300000, 0) PANICKED: attempt to subtract with overflow
+DONE
+EXIT_STATUS=0 WALL=0.03s
+=== debug s5c
+overflow-checks build: true
+
+thread 'main' (2641122) panicked at <repo>/src/../rpc/client.rs:1548:9:
+attempt to subtract with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+close_idle_clients(addr, earlier_now) PANICKED: attempt to subtract with overflow
+client 0: state=CONNECTED connected=true
+client 1: state=CONNECTED connected=true
+client 2: state=CONNECTED connected=true
+client 0 held futures within 2 s: {"pending": 2}
+client 1 held futures within 2 s: {"pending": 2}
+client 2 held futures within 2 s: {"pending": 2}
+
+thread 'main' (2641122) panicked at <repo>/src/../rpc/client.rs:3409:41:
+called `Result::unwrap()` on an `Err` value: PoisonError { .. }
+later get_client PANICKED: called `Result::unwrap()` on an `Err` value: PoisonError { .. }
+
+thread 'main' (2641122) panicked at <repo>/src/../rpc/client.rs:2040:40:
+called `Result::unwrap()` on an `Err` value: PoisonError { .. }
+later total_client_count PANICKED: called `Result::unwrap()` on an `Err` value: PoisonError { .. }
+dropping clients, then the pool
+
+thread 'main' (2641122) panicked at <repo>/src/../rpc/client.rs:1989:40:
+called `Result::unwrap()` on an `Err` value: PoisonError { .. }
+ClientPool drop PANICKED: called `Result::unwrap()` on an `Err` value: PoisonError { .. }
+DONE
+EXIT_STATUS=0 WALL=6.08s
+=== release s5b
+sampled now_ms=5385939523 20 ms before a request; now=5385939544 
+overflow-checks build: false
+Client::is_idle(300000, earlier_now) returned true (client connected=true, just active)
+Client::is_idle(300000, 0) returned true
+DONE
+EXIT_STATUS=0 WALL=0.03s
+=== release s5c
+overflow-checks build: false
+close_idle_clients(addr, earlier_now) closed 2
+client 0: state=DISCONNECTING connected=false
+client 1: state=DISCONNECTING connected=false
+client 2: state=CONNECTED connected=true
+client 0 held futures within 2 s: {"error=107": 2}
+client 1 held futures within 2 s: {"error=107": 2}
+client 2 held futures within 2 s: {"pending": 2}
+later get_client -> Some=true
+later total_client_count -> 1
+dropping clients, then the pool
+ClientPool drop OK
+DONE
+EXIT_STATUS=0 WALL=2.08s

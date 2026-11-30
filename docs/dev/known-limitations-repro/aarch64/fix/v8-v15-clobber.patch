@@ -1,0 +1,28 @@
+--- a/reactor/srpc_fiber.c
++++ b/reactor/srpc_fiber.c
+@@ -84,6 +84,12 @@
+   srpc_fiber* old = g_active_fiber;
+   g_active_fiber = f;
+   fiber_swap_context(&f->caller_ctx, &f->fiber_ctx);
++#if defined(__aarch64__)
++  /* Control for K79, not a reviewed fix: tell the compiler d8-d15 do not survive the
++   * switch, so it saves them in this function's prologue (on this context's
++   * own stack) and restores them in the epilogue. */
++  __asm__ volatile("" ::: "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15");
++#endif
+   g_active_fiber = old;
+ }
+ 
+@@ -93,6 +99,12 @@
+   }
+   f->state = SRPC_FIBER_SUSPENDED;
+   fiber_swap_context(&f->fiber_ctx, &f->caller_ctx);
++#if defined(__aarch64__)
++  /* Control for K79, not a reviewed fix: tell the compiler d8-d15 do not survive the
++   * switch, so it saves them in this function's prologue (on this context's
++   * own stack) and restores them in the epilogue. */
++  __asm__ volatile("" ::: "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15");
++#endif
+   if (f->state != SRPC_FIBER_FINISHED) {
+     f->state = SRPC_FIBER_RUNNING;
+   }

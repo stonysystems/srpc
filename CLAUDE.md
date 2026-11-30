@@ -770,7 +770,10 @@ change. A fully fixed entry keeps its anchor, number and title, with a one-line 
 commit, so the `#k<n>` links in both books keep resolving. The head of chapter 17 keeps counting it in its
 total ("There are N entries") and says how many of those are fixed, and drops it from the severity table
 and from that table's count ("The N below"). Other entries are never renumbered. No test checks the
-anchors, the links or these counts, so a mistake here fails silently. Older book revisions contain mutable
+anchors, the links or these counts, so a mistake here fails silently. The programs behind the entries
+marked "Measured" are in `docs/dev/known-limitations-repro/`, whose README maps each program to its K
+numbers. No gate builds or runs them: re-run the one that backs an entry when you change that behaviour,
+and keep its `MANIFEST.md` and `current.log` in step. Older book revisions contain mutable
 service/channel and reply-guard examples that no longer match the sources. Use `git show` at the recorded
 baseline when investigating a historical claim.
 

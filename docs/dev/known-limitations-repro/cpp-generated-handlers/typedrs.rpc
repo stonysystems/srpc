@@ -1,0 +1,5 @@
+namespace typedrs
+
+abstract service TypedRs {
+    snr(i32 mode | rusty::String s, i32 n);
+};

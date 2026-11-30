@@ -1,0 +1,15 @@
+namespace cdc
+
+abstract service Probe {
+    sum(i32 a, i32 b, i32 c | i32 result);
+    fast fsum(i32 a, i32 b, i32 c | i32 result);
+    defer park(i32 x | i32 y);
+    sn(i32 mode | string s, i32 n);
+    async aget(i32 v | i32 before, i32 after);
+    defer dget(i32 v | i32 before, i32 after);
+    raw hold(i32 x | i32 y);
+};
+
+abstract service Alt {
+    snu(i32 mode | cdcu::U8Str s, i32 n);
+};

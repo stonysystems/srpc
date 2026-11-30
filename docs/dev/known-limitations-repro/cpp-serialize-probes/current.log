@@ -1,0 +1,75 @@
+# cpp-serialize-probes: ./run.sh (63 cases at -O0, two again at -O2 -g)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+=== K132
+## o_early_only: early bytes=2 hex=0500 ser=0 user=1|early consumed=0|late bytes=0 hex= ser=0 user=0|late consumed=0|has_Serialize<Q> at end = 0|exit=0
+## o_ctl_rvec: early bytes=0 hex= ser=0 user=0|early consumed=0|late bytes=3 hex=010500 ser=0 user=1|late consumed=0|has_Serialize<Q> at end = 1|exit=0
+## o_early_rvec: COMPILE-ERROR: no matching function for call to 'serialize'
+## o_early_stdvec: early bytes=2 hex=0500 ser=0 user=1|early consumed=0|late bytes=3 hex=010500 ser=0 user=1|late consumed=0|has_Serialize<Q> at end = 0|exit=0
+## o_earlystdvec_rvec: COMPILE-ERROR: no matching function for call to 'serialize'
+## o_query_rvec: COMPILE-ERROR: no matching function for call to 'serialize'
+## o_ctl_tuple: early bytes=0 hex= ser=0 user=0|early consumed=0|late bytes=6 hex=050000000000 ser=0 user=1|late consumed=0|has_Serialize<Q> at end = 1|exit=0
+## o_early_tuple: COMPILE-ERROR: no matching function for call to 'serialize'
+## o_dec_ctl_rvec: early bytes=0 hex= ser=0 user=0|early consumed=0|late bytes=0 hex= ser=0 user=1|late consumed=3|has_Serialize<Q> at end = 1|exit=0
+## o_dec_early_rvec: COMPILE-ERROR: no matching function for call to 'deserialize'
+## late_dec: q.v=9|late_dec consumed=2 user=1 has_De=0|exit=0
+## o_adapter_ctl: early bytes=0 hex= ser=0 user=0|early consumed=0|late bytes=2 hex=eeee ser=0 user=1|late consumed=0|has_Serialize<Q> at end = 1|exit=0
+## o_adapter_early: early bytes=2 hex=eeee ser=0 user=1|early consumed=0|late bytes=8 hex=0100000002000000 ser=0 user=0|late consumed=0|has_Serialize<Q> at end = 1|exit=0
+=== K133
+## pos1: expl u8<-i32{300} bytes=1 hex=2c ser=0 user=0|expl i32<-true bytes=4 hex=01000000 ser=0 user=0|expl u8<-UEP lvalue (own pair) bytes=1 hex=02 ser=0 user=0|expl u8<-UEP rvalue (own pair) bytes=1 hex=02 ser=0 user=0|deduced UEP lvalue bytes=2 hex=0200 ser=0 user=1|deduced SEP lvalue bytes=2 hex=0200 ser=0 user=1|RT Point3 bytes=24 consumed=24 ser=1 de=1|RT std::vector<Point3> bytes=49 consumed=49 ser=2 de=2|RT std::list<Point3> bytes=25 consumed=25 ser=1 de=1|RT std::unordered_map<int32_t,Point3> bytes=29 consumed=29 ser=1 de=1|RT std::pair<Point3,std::string> bytes=27 consumed=27 ser=1 de=1|RT rusty::Vec<Point3> bytes=49 consumed=49 ser=2 de=2|RT rusty::Vec<std::string> bytes=4 consumed=4 ser=0 de=0|RT rusty::BTreeSet<std::string> bytes=4 consumed=4 ser=0 de=0|RT rusty::BTreeMap<std::string,Point3> bytes=27 consumed=27 ser=1 de=1|RT std::tuple<std::string,Point3> bytes=27 consumed=27 ser=1 de=1|user-ovl rusty::Vec<Point3> nonconst lv bytes=25 hex=01000000000000f03f00000000000000400000000000000840 ser=2 user=0|user-ovl rusty::Vec<Point3> const lv bytes=25 hex=01000000000000f03f00000000000000400000000000000840 ser=1 user=0|user-ovl tuple nonconst lv bytes=28 hex=000000000000f03f0000000000000040000000000000084007000000 ser=1 user=0|user-ovl tuple const lv bytes=28 hex=000000000000f03f0000000000000040000000000000084007000000 ser=1 user=0|user-ovl tuple rv bytes=28 hex=000000000000f03f0000000000000040000000000000084007000000 ser=1 user=0|DerPt bytes=24 hex=000000000000f03f00000000000000400000000000000840 ser=1 user=0|ConvStr bytes=3 hex=027879 ser=0 user=0|cv::UE (neighbour FromInt pair) bytes=2 hex=0200 ser=1 user=0|RT DerPt roundtrip bytes=24 consumed=24 ser=1 de=1|srpc::has_Serialize<Point3>                             1|srpc::has_Deserialize<Point3>                           1|srpc::has_Serialize<geo::DerPt>                         1|srpc::has_Deserialize<geo::DerPt>                       1|srpc::has_Serialize<cv::ConvStr>                        1|srpc::has_Deserialize<cv::ConvStr>                      0|srpc::has_Serialize<cv::UE>                             1|srpc::has_Deserialize<cv::UE>                           0|srpc::has_Serialize<bare::UE>                           0|srpc::has_Deserialize<bare::UE>                         0|srpc::has_Serialize<bool>                               0|srpc::has_Serialize<int32_t>                            1|srpc::has_Serialize<std::vector<bool>>                  0|srpc::has_Serialize<std::vector<Point3>>                1|srpc::has_Serialize<rusty::Vec<Point3>>                 1|srpc::has_Deserialize<rusty::Vec<Point3>>               1|(srpc::has_Serialize<rusty::HashSet<int32_t>>)          0|(srpc::has_Deserialize<rusty::HashSet<int32_t>>)        0|(srpc::has_Serialize<rusty::HashMap<int32_t, int32_t>>) 0|srpc::serialize_adapter_supported<Point3>               1|srpc::deserialize_adapter_supported<Point3>             1|srpc::serialize_adapter_supported<std::vector<Point3>>  1|srpc::deserialize_adapter_supported<std::vector<Point3>> 1|srpc::serialize_adapter_supported<rusty::Arc<int32_t>>  0|srpc::serialize_adapter_supported<hd::Handle>           1|SerializeAdapter<Handle w/ pair> bytes=2 hex=eeee ser=1 user=1|SerializeAdapter<Arc<int32_t>> bytes=4 hex=07000000 ser=0 user=0|DeserializeAdapter<unique_ptr<int32_t>> consumed=4|exit=0
+## e_i32_dbl: e_i32_dbl bytes=4 hex=03000000 ser=0 user=0|consumed=0 de=0|exit=0
+## e_dbl_float: e_dbl_float bytes=8 hex=000000000000f83f ser=0 user=0|consumed=0 de=0|exit=0
+## e_i32_uep_lv: e_i32_uep_lv bytes=4 hex=02000000 ser=0 user=0|consumed=0 de=0|exit=0
+## e_u8_sep: COMPILE-ERROR: no matching function for call to 'serialize'
+## e_i32_sep_rv: COMPILE-ERROR: no matching function for call to 'serialize'
+## e_pt_rv: e_pt_rv bytes=24 hex=000000000000f03f00000000000000400000000000000840 ser=1 user=0|consumed=0 de=0|exit=0
+## expl_exact: expl i32<-i32{3} bytes=4 hex=03000000 ser=0 user=0|expl Pt<-Pt{} bytes=8 hex=0100000002000000 ser=0 user=1|exit=0
+=== K134
+## hash2: HM<i32,i32> ser=0 de=0|HS<string> ser=0 de=0|HM<string,string> ser=0 de=0|HS<i64> ser=0 de=0|exit=0
+## h_hs_ser: COMPILE-ERROR: no matching function for call to 'serialize'
+## h_hs_de: COMPILE-ERROR: no matching function for call to 'deserialize'
+## h_hm_ser: COMPILE-ERROR: no matching function for call to 'serialize'
+## h_hm_de: COMPILE-ERROR: no matching function for call to 'deserialize'
+## hs_diag: COMPILE-ERROR: call to deleted function 'serialize'
+## hs_nostdport: COMPILE-ERROR: declaration of 'DefaultHasher' must be imported from module 'std_port' before it is required
+## hs_compat: compat: has_Serialize<HS>=1 has_Deserialize<HS>=1 has_Serialize<HM>=1 has_Deserialize<HM>=1|default: has_Serialize<HS>=0 has_Deserialize<HS>=0|is_same(rusty::HashSet<i32>, HS)=0|compat HashSet decode len=3 consumed=13|exit=0
+## hs_compat_enc: compat HashSet<i32>{5} bytes=5 hex=0105000000 ser=0 user=0|exit=0
+## hm_compat_enc: compat HashMap<i32,string>{1:ab} bytes=8 hex=0101000000026162 ser=0 user=0|compat HashSet<string>{xy} bytes=4 hex=01027879 ser=0 user=0|compat HashSet<string> decode len=1 consumed=4|exit=0
+## hm_compat_dec: compat HashMap decode len=1 consumed=17 value_for_1=11|exit=0
+## fdset: is_same<srpc::FdSet, rusty::HashSet<int32_t>>=0|exit=0
+## hs_compat_enc.O2: compat HashSet<i32>{5} bytes=5 hex=0105000000 ser=0 user=0|exit=0
+## hm_compat_enc.O2: compat HashMap<i32,string>{1:ab} bytes=8 hex=0101000000026162 ser=0 user=0|compat HashSet<string>{xy} bytes=4 hex=01027879 ser=0 user=0|compat HashSet<string> decode len=1 consumed=4|exit=0
+## hs_diag, clang's note on the generated rusty::HashSet<T> lane: could not match 'std_port::hash::compat::DefaultHasher' against 'std_port::hash::random::RandomState'
+=== K139
+## k_concepts: LMap: has_Ser=1 has_De=0 ser_ad=1 de_ad=0|HMap: has_Ser=1 has_De=0 ser_ad=1 de_ad=0|D: has_Ser=0 ser_ad=1; vector<D>: has_Ser=0 ser_ad=1|exit=0
+## k_D_direct: COMPILE-ERROR: no matching function for call to 'serialize'
+## k_vecD_adapter: COMPILE-ERROR: no matching function for call to 'serialize'
+## dd: DD: has_De=0 de_ad=1 nothrow_dtor=0 default_init=0|vector<DD>: de_ad=0; map<int32_t,DD>: de_ad=0; pair<DD,int32_t>: de_ad=1|map<int32_t,D>: ser_ad=1; pair<D,int32_t>: ser_ad=1|exit=0
+## dd_direct: COMPILE-ERROR: no matching function for call to 'deserialize'
+## dd_refmut: COMPILE-ERROR: no matching function for call to 'deserialize'
+## d_ref: COMPILE-ERROR: no matching function for call to 'serialize'
+## d_single: COMPILE-ERROR: no matching function for call to 'serialize'
+## k_lmap_dec: LMap decode size=1 consumed=9 value=9|exit=0
+## k_hmap_dec: HMap decode size=1 consumed=9 value=9|exit=0
+## k_lmap_dead: DeserializeAdapter<LMap> consumed=9|exit=0
+## k_rvec_lmap_dec: COMPILE-ERROR: no matching function for call to 'deserialize'
+## k_rvec_lmap_ser: rusty::Vec<LMap> bytes=10 hex=01010300000009000000 ser=0 user=0|exit=0
+## k_removed: Pt: ser_ad=1 de_ad=1|rusty::Vec<std::string> bytes=4 hex=01026162 ser=0 user=0|rusty::Vec<Pt> bytes=5 hex=0101000000 ser=0 user=0|decoded string len=2 x=5|exit=0
+=== K143
+## ca_ctl_r: R bytes=2 hex=0700 ser=0 user=1|exit=0
+## ca_ctl_rvec: rusty::Vec<R> bytes=3 hex=010700 ser=0 user=1|exit=0
+## ca_concept: has_Serialize<std::vector<R>>=1 has_Deserialize<std::vector<R>>=1|tuple<R,int32_t> bytes=6 hex=070000000000 ser=0 user=1|exit=0
+## ca_stdvec: COMPILE-ERROR: no member named 'save_to' in 'std::vector<cg::R>'
+## ca_dec_stdvec: COMPILE-ERROR: no member named 'load_from' in 'std::vector<cg::R>'
+## ca_stdmap: COMPILE-ERROR: no member named 'save_to' in 'std::map<int, cg::R>'
+## ca_stdpair: COMPILE-ERROR: no member named 'save_to' in 'std::pair<cg::R, int>'
+## ca_rbts: rusty::BTreeSet<R> bytes=3 hex=010700 ser=0 user=1|exit=0
+## ca_rbtm: rusty::BTreeMap<int32_t,R> bytes=7 hex=01010000000700 ser=0 user=1|exit=0
+## ca_rhs: has_Serialize<rusty::HashSet<R>>=1 has_Serialize<rusty::BTreeMap<int32_t,R>>=1|exit=0
+## ca_rhs_ser: COMPILE-ERROR: no member named 'save_to' in 'std_port::collections::hash::set::HashSet<cg::R, std_port::hash::random::RandomState>'
+## ca_rhm_ser: COMPILE-ERROR: no member named 'save_to' in 'std_port::collections::hash::map::HashMap<int, cg::R, std_port::hash::random::RandomState>'
+## catchall_auto_R: auto catchall R bytes=2 hex=0700 ser=0 user=1|has_Serialize<std::vector<R>>=1|exit=0
+## catchall_rvec: COMPILE-ERROR: no member named 'save_to' in 'std::vector<gen3::R>'
+## catchall_rvec2: catchall rusty::Vec<R> bytes=3 hex=010700 ser=0 user=1|catchall tuple<R,int32_t> bytes=6 hex=070000000000 ser=0 user=1|exit=0
+## catchall_void_stdvec: COMPILE-ERROR: no member named 'save_to' in 'std::vector<gen4::R>'

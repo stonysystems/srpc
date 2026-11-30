@@ -1,0 +1,228 @@
+# circuit-breaker: ./run.sh (cargo test, debug profile, --test-threads=1)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+running 4 tests
+test d1_half_open_probe_slot_has_no_time_release ... D1 allow@t0+timeout-1us = false state=OPEN
+D1 allow@t0+timeout     = true state=HALF_OPEN probe_in_progress=true
+D1 no-record allow@probe+0s = false state=HALF_OPEN
+D1 no-record allow@probe+1s = false state=HALF_OPEN
+D1 no-record allow@probe+10s = false state=HALF_OPEN
+D1 no-record allow@probe+60s = false state=HALF_OPEN
+D1 no-record allow@probe+3600s = false state=HALF_OPEN
+D1 no-record allow@probe+86400s = false state=HALF_OPEN
+D1 no-record allow@probe+2592000s = false state=HALF_OPEN
+D1 no-record allow@probe+315360000s = false state=HALF_OPEN
+D1 RESULT: probe admitted=true, later admissions without a record call = 0 (of 1008), final state=HALF_OPEN
+ok
+test d2_each_release_path ... D2 record_success: state=CLOSED next allow=true
+D2 record_failure: state after failure=OPEN allow immediately=false; allow after another interval=true state=HALF_OPEN
+D2 reset: state=CLOSED next allow=true
+D2 set_config: state=CLOSED next allow=true
+ok
+test d3_success_in_half_open_releases_slot_and_admits_second_probe ... D3 blocked before success=false; after one record_success state=HALF_OPEN success_count=1; second probe admitted=true
+D3 after second record_success state=CLOSED
+ok
+test d4_disabled_and_non_record_calls ... D4 real-clock allow_request() in HALF_OPEN with probe held = false state=HALF_OPEN
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+running 15 tests
+test c1_control_probe_reply_0_closes ... D [<unknown>:0] 2026-11-29 19:40:10.336 | [PollThread] starting its Lion runtime
+C1ctl0 trip request 0: Ok(err=110)
+C1ctl0 trip request 1: Ok(err=110)
+C1ctl0 after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+C1ctl0 probe (server replies 0): Ok(err=0) | state=CLOSED server_calls=3 (code=3 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=1 closed_tr=1 pending_fu=0
+C1ctl0 poll 0 t+75.192789ms: Ok(err=0) | state=CLOSED server_calls=4 (code=4 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=1 closed_tr=1 pending_fu=0
+C1ctl0 POLL RESULT over 601.798668ms (~12 open intervals): rejected_16=0 admitted_ok=8 other=0 server_calls_delta=8
+ok
+test c1_control_probe_reply_110_reopens_then_new_probe ... D [<unknown>:0] 2026-11-29 19:40:11.001 | [PollThread] starting its Lion runtime
+C1ctl110 trip request 0: Ok(err=110)
+C1ctl110 trip request 1: Ok(err=110)
+C1ctl110 after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+C1ctl110 probe (server replies 110): Ok(err=110) | state=OPEN server_calls=3 (code=3 hold=0 late=0) rejections=0 open_tr=2 half_open_tr=1 closed_tr=0 pending_fu=0
+C1ctl110 immediately after: Err(16) | state=OPEN server_calls=3 (code=3 hold=0 late=0) rejections=1 open_tr=2 half_open_tr=1 closed_tr=0 pending_fu=0
+C1ctl110 poll 0 t+75.179404ms: Ok(err=0) | state=CLOSED server_calls=4 (code=4 hold=0 late=0) rejections=1 open_tr=2 half_open_tr=2 closed_tr=1 pending_fu=0
+C1ctl110 POLL RESULT over 601.579099ms (~12 open intervals): rejected_16=0 admitted_ok=8 other=0 server_calls_delta=8
+ok
+test c1_probe_reply_non_trip_error_2_wedges_half_open ... D [<unknown>:0] 2026-11-29 19:40:11.665 | Server: generated instance_id=8541468215605306805
+C1 trip request 0: Ok(err=110)
+C1 trip request 1: Ok(err=110)
+C1 after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+C1 immediately after trip: Err(16) | state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+C1 probe (server replies 2): Ok(err=2) | state=HALF_OPEN server_calls=3 (code=3 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C1 poll 0 t+75.115885ms: Err(16) | state=HALF_OPEN server_calls=3 (code=3 hold=0 late=0) rejections=2 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C1 POLL RESULT over 1.502852388s (~30 open intervals): rejected_16=20 admitted_ok=0 other=0 server_calls_delta=0
+C1 after set_circuit_breaker(same cfg): Ok(err=0) | state=CLOSED server_calls=4 (code=4 hold=0 late=0) rejections=21 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+ok
+test c1_sweep_probe_reply_codes ... D [<unknown>:0] 2026-11-29 19:40:13.231 | Server: generated instance_id=2798670045238676820
+SWEEP[2] trip request 0: Ok(err=110)
+SWEEP[2] trip request 1: Ok(err=110)
+SWEEP[2] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[2] poll 0 t+75.084777ms: Err(16) | state=HALF_OPEN server_calls=3 (code=3 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+SWEEP[2] POLL RESULT over 450.774058ms (~9 open intervals): rejected_16=6 admitted_ok=0 other=0 server_calls_delta=0
+SWEEP[22] trip request 0: Ok(err=110)
+SWEEP[22] trip request 1: Ok(err=110)
+SWEEP[22] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[22] poll 0 t+75.13473ms: Err(16) | state=HALF_OPEN server_calls=3 (code=3 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+SWEEP[22] POLL RESULT over 450.81722ms (~9 open intervals): rejected_16=6 admitted_ok=0 other=0 server_calls_delta=0
+SWEEP[5] trip request 0: Ok(err=110)
+SWEEP[5] trip request 1: Ok(err=110)
+SWEEP[5] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[5] poll 0 t+75.064459ms: Err(16) | state=HALF_OPEN server_calls=3 (code=3 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+SWEEP[5] POLL RESULT over 450.993712ms (~9 open intervals): rejected_16=6 admitted_ok=0 other=0 server_calls_delta=0
+SWEEP[16] trip request 0: Ok(err=110)
+SWEEP[16] trip request 1: Ok(err=110)
+SWEEP[16] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[16] poll 0 t+75.169255ms: Err(16) | state=HALF_OPEN server_calls=3 (code=3 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+SWEEP[16] POLL RESULT over 450.945583ms (~9 open intervals): rejected_16=6 admitted_ok=0 other=0 server_calls_delta=0
+SWEEP[12] trip request 0: Ok(err=110)
+SWEEP[12] trip request 1: Ok(err=110)
+SWEEP[12] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[12] poll 0 t+75.114533ms: Err(16) | state=HALF_OPEN server_calls=3 (code=3 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+SWEEP[12] POLL RESULT over 450.952927ms (~9 open intervals): rejected_16=6 admitted_ok=0 other=0 server_calls_delta=0
+SWEEP[1] trip request 0: Ok(err=110)
+SWEEP[1] trip request 1: Ok(err=110)
+SWEEP[1] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[1] poll 0 t+75.112219ms: Err(16) | state=HALF_OPEN server_calls=3 (code=3 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+SWEEP[1] POLL RESULT over 450.963348ms (~9 open intervals): rejected_16=6 admitted_ok=0 other=0 server_calls_delta=0
+SWEEP[9999] trip request 0: Ok(err=110)
+SWEEP[9999] trip request 1: Ok(err=110)
+SWEEP[9999] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[9999] poll 0 t+75.086291ms: Err(16) | state=HALF_OPEN server_calls=3 (code=3 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+SWEEP[9999] POLL RESULT over 450.875183ms (~9 open intervals): rejected_16=6 admitted_ok=0 other=0 server_calls_delta=0
+SWEEP[110] trip request 0: Ok(err=110)
+SWEEP[110] trip request 1: Ok(err=110)
+SWEEP[110] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[110] poll 0 t+75.11302ms: Ok(err=0) | state=CLOSED server_calls=4 (code=4 hold=0 late=0) rejections=0 open_tr=2 half_open_tr=2 closed_tr=1 pending_fu=0
+SWEEP[110] POLL RESULT over 451.251229ms (~9 open intervals): rejected_16=0 admitted_ok=6 other=0 server_calls_delta=6
+SWEEP[104] trip request 0: Ok(err=110)
+SWEEP[104] trip request 1: Ok(err=110)
+SWEEP[104] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[104] poll 0 t+75.190626ms: Ok(err=0) | state=CLOSED server_calls=4 (code=4 hold=0 late=0) rejections=0 open_tr=2 half_open_tr=2 closed_tr=1 pending_fu=0
+SWEEP[104] POLL RESULT over 451.41134ms (~9 open intervals): rejected_16=0 admitted_ok=6 other=0 server_calls_delta=6
+SWEEP[107] trip request 0: Ok(err=110)
+SWEEP[107] trip request 1: Ok(err=110)
+SWEEP[107] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[107] poll 0 t+75.226453ms: Ok(err=0) | state=CLOSED server_calls=4 (code=4 hold=0 late=0) rejections=0 open_tr=2 half_open_tr=2 closed_tr=1 pending_fu=0
+SWEEP[107] POLL RESULT over 451.221916ms (~9 open intervals): rejected_16=0 admitted_ok=6 other=0 server_calls_delta=6
+SWEEP[111] trip request 0: Ok(err=110)
+SWEEP[111] trip request 1: Ok(err=110)
+SWEEP[111] after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+SWEEP[111] poll 0 t+75.221695ms: Ok(err=0) | state=CLOSED server_calls=4 (code=4 hold=0 late=0) rejections=0 open_tr=2 half_open_tr=2 closed_tr=1 pending_fu=0
+SWEEP[111] POLL RESULT over 451.126357ms (~9 open intervals): rejected_16=0 admitted_ok=6 other=0 server_calls_delta=6
+SWEEP TABLE (probe reply code -> probe result, later 6 polls at 1.5x interval: rejected16/admitted/other, final state)
+SWEEP code=    2 probe=Ok(err=2)    rejected_16=6 admitted=0 other=0 final_state=HALF_OPEN
+SWEEP code=   22 probe=Ok(err=22)   rejected_16=6 admitted=0 other=0 final_state=HALF_OPEN
+SWEEP code=    5 probe=Ok(err=5)    rejected_16=6 admitted=0 other=0 final_state=HALF_OPEN
+SWEEP code=   16 probe=Ok(err=16)   rejected_16=6 admitted=0 other=0 final_state=HALF_OPEN
+SWEEP code=   12 probe=Ok(err=12)   rejected_16=6 admitted=0 other=0 final_state=HALF_OPEN
+SWEEP code=    1 probe=Ok(err=1)    rejected_16=6 admitted=0 other=0 final_state=HALF_OPEN
+SWEEP code= 9999 probe=Ok(err=9999) rejected_16=6 admitted=0 other=0 final_state=HALF_OPEN
+SWEEP code=  110 probe=Ok(err=110)  rejected_16=0 admitted=6 other=0 final_state=CLOSED
+SWEEP code=  104 probe=Ok(err=104)  rejected_16=0 admitted=6 other=0 final_state=CLOSED
+SWEEP code=  107 probe=Ok(err=107)  rejected_16=0 admitted=6 other=0 final_state=CLOSED
+SWEEP code=  111 probe=Ok(err=111)  rejected_16=0 admitted=6 other=0 final_state=CLOSED
+ok
+test c2_control_late_reply_after_local_timeout_releases ... D [<unknown>:0] 2026-11-29 19:40:18.882 | Server: generated instance_id=5730726160382082788
+C2late trip request 0: Ok(err=110)
+C2late trip request 1: Ok(err=110)
+C2late after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+C2late probe -> LATE(1500ms): local get_error_code=110 after 1.000386341s | state=HALF_OPEN server_calls=3 (code=2 hold=0 late=1) rejections=0 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=1
+C2late request at 1.000436956s (before late reply): Err(16) | state=HALF_OPEN server_calls=3 (code=2 hold=0 late=1) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=1
+C2late after late reply at 1.527363758s: state=CLOSED server_calls=3 (code=2 hold=0 late=1) rejections=1 open_tr=1 half_open_tr=1 closed_tr=1 pending_fu=0 | probe err now=0
+C2late request after late reply: Ok(err=0) | state=CLOSED server_calls=4 (code=3 hold=0 late=1) rejections=1 open_tr=1 half_open_tr=1 closed_tr=1 pending_fu=0
+ok
+test c2_probe_without_reply_times_out_locally_and_wedges ... D [<unknown>:0] 2026-11-29 19:40:20.472 | [PollThread] starting its Lion runtime
+C2 trip request 0: Ok(err=110)
+C2 trip request 1: Ok(err=110)
+C2 after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+C2 probe -> HOLD (no reply ever): Ok(err=110) after 1.000202601s | state=HALF_OPEN server_calls=3 (code=2 hold=1 late=0) rejections=0 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=1
+C2 poll 0 t+75.139862ms: Err(16) | state=HALF_OPEN server_calls=3 (code=2 hold=1 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=1
+C2 POLL RESULT over 1.502828991s (~30 open intervals): rejected_16=20 admitted_ok=0 other=0 server_calls_delta=0
+C2 after set_circuit_breaker(same cfg): Ok(err=0) | state=CLOSED server_calls=4 (code=3 hold=1 late=0) rejections=20 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=1
+ok
+test c2_request_with_options_coordinator_wedges_itself ... D [<unknown>:0] 2026-11-29 19:40:23.039 | [PollThread] starting its Lion runtime
+C2opt trip request 0: Ok(err=110)
+C2opt trip request 1: Ok(err=110)
+C2opt after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+C2opt request_with_options(HOLD, with_retry(2,200ms)): final err=16 retry_count=1 after 248.795355ms | state=HALF_OPEN server_calls=3 (code=2 hold=1 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C2opt poll 0 t+75.10591ms: Err(16) | state=HALF_OPEN server_calls=3 (code=2 hold=1 late=0) rejections=2 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C2opt POLL RESULT over 601.076805ms (~12 open intervals): rejected_16=8 admitted_ok=0 other=0 server_calls_delta=0
+ok
+test c3a_client_timeouts_do_not_count_inmemory ... D [<unknown>:0] 2026-11-29 19:40:23.952 | Server: generated instance_id=4992375485430550891
+C3a-inmem HOLD request 0: Ok(err=110) after 1.000127043s | state=CLOSED server_calls=1 (code=0 hold=1 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=1
+C3a-inmem HOLD request 1: Ok(err=110) after 1.000268362s | state=CLOSED server_calls=2 (code=0 hold=2 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=2
+C3a-inmem HOLD request 2: Ok(err=110) after 1.000255462s | state=CLOSED server_calls=3 (code=0 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=3
+C3a-inmem after 3 client-side timeouts (threshold 2): state=CLOSED server_calls=3 (code=0 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=3
+C3a-inmem reply-110 request 0: Ok(err=110) | state=CLOSED server_calls=4 (code=1 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=3
+C3a-inmem reply-110 request 1: Ok(err=110) | state=OPEN server_calls=5 (code=2 hold=3 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=3
+C3a-inmem after exactly 2 reply-110s: next=Err(16) | state=OPEN server_calls=5 (code=2 hold=3 late=0) rejections=1 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=3
+ok
+test c3a_client_timeouts_do_not_count_tcp_hung_server ... D [<unknown>:0] 2026-11-29 19:40:26.956 | Server: generated instance_id=7853724200711732966
+C3a-tcp HOLD request 0: Ok(err=110) after 1.000143174s | state=CLOSED server_calls=1 (code=0 hold=1 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=1
+C3a-tcp HOLD request 1: Ok(err=110) after 1.000298189s | state=CLOSED server_calls=2 (code=0 hold=2 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=2
+C3a-tcp HOLD request 2: Ok(err=110) after 1.00024305s | state=CLOSED server_calls=3 (code=0 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=3
+C3a-tcp after 3 client-side timeouts (threshold 2): state=CLOSED server_calls=3 (code=0 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=3
+C3a-tcp reply-110 request 0: Ok(err=110) | state=CLOSED server_calls=4 (code=1 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=3
+C3a-tcp reply-110 request 1: Ok(err=110) | state=OPEN server_calls=5 (code=2 hold=3 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=3
+C3a-tcp after exactly 2 reply-110s: next=Err(16) | state=OPEN server_calls=5 (code=2 hold=3 late=0) rejections=1 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=3
+ok
+test c3b_teardown_and_admission_inmemory ... D [<unknown>:0] 2026-11-29 19:40:29.960 | [PollThread] starting its Lion runtime
+C3b-inmem 3 HOLD requests in flight: state=CLOSED server_calls=3 (code=0 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=3
+C3b-inmem disconnected after 180.619µs: connection_state=5
+C3b-inmem torn-down futures' errors=[107, 107, 107] (read within 190.257µs) | state=CLOSED server_calls=3 (code=0 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=0
+C3b-inmem 3 requests while disconnected, default QUEUE buffering: ["Ok(ready=false)", "Ok(ready=false)", "Ok(ready=false)"] | state=CLOSED server_calls=3 (code=0 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=0
+C3b-inmem 3 requests while disconnected, FAIL_FAST: ["Err(107)", "Err(107)", "Err(16)"] | state=OPEN server_calls=3 (code=0 hold=3 late=0) rejections=1 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+ok
+test c3b_teardown_and_admission_tcp ... D [<unknown>:0] 2026-11-29 19:40:29.963 | [PollThread] starting its Lion runtime
+C3b-tcp 3 HOLD requests in flight: state=CLOSED server_calls=3 (code=0 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=3
+C3b-tcp disconnected after 5.104154ms: connection_state=5
+C3b-tcp torn-down futures' errors=[107, 107, 107] (read within 5.114764ms) | state=CLOSED server_calls=3 (code=0 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=0
+C3b-tcp 3 requests while disconnected, default QUEUE buffering: ["Ok(ready=false)", "Ok(ready=false)", "Ok(ready=false)"] | state=CLOSED server_calls=3 (code=0 hold=3 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=0
+C3b-tcp 3 requests while disconnected, FAIL_FAST: ["Err(107)", "Err(107)", "Err(16)"] | state=OPEN server_calls=3 (code=0 hold=3 late=0) rejections=1 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+ok
+test c3c_failed_reconnect_dials_do_not_count_tcp ... D [<unknown>:0] 2026-11-29 19:40:29.972 | [PollThread] starting its Lion runtime
+C3c error callback at t0+326.111µs: 102:channel closed (breaker in callback: CLOSED)
+C3c error callback at t0+540.754µs: 101:factory connect failed: ConnectionRefused (breaker in callback: CLOSED)
+C3c error callback at t0+564.864344ms: 101:factory connect failed: ConnectionRefused (breaker in callback: CLOSED)
+C3c error callback at t0+2.467209288s: 101:factory connect failed: ConnectionRefused (breaker in callback: CLOSED)
+C3c after 2.474126834s: on_reconnecting=1 | state=CLOSED server_calls=0 (code=0 hold=0 late=0) rejections=0 open_tr=0 half_open_tr=0 closed_tr=0 pending_fu=0
+C3c RESULT: failed reconnect dials observed=3, breaker state=CLOSED (threshold 1)
+C3c liveness control, 2 FAIL_FAST requests while disconnected: ["Err(107)", "Err(16)"] | state=OPEN server_calls=0 (code=0 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+ok
+test c4_probe_torn_down_wedge_survives_reconnect_until_fresh_connect ... D [<unknown>:0] 2026-11-29 19:40:32.454 | Server: generated instance_id=3735940780149532871
+C4 trip request 0: Ok(err=110)
+C4 trip request 1: Ok(err=110)
+C4 after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+C4 probe in flight: state=HALF_OPEN server_calls=3 (code=2 hold=1 late=0) rejections=0 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=1
+C4 after server drop: probe err=107 (in 1.072µs) | state=HALF_OPEN server_calls=3 (code=2 hold=1 late=0) rejections=0 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C4 reconnected: connected=true | state=HALF_OPEN server_calls=3 (code=2 hold=1 late=0) rejections=0 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C4-after-reconnect poll 0 t+75.114889ms: Err(16) | state=HALF_OPEN server_calls=3 (code=2 hold=1 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C4-after-reconnect POLL RESULT over 601.213792ms (~12 open intervals): rejected_16=8 admitted_ok=0 other=0 server_calls_delta=0
+C4 fresh Client::connect rc=0: next request Ok(err=0) | state=CLOSED server_calls=4 (code=3 hold=1 late=0) rejections=8 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+ok
+test c5_control_queued_probe_replayed_and_answered_closes ... D [<unknown>:0] 2026-11-29 19:40:33.119 | Server: generated instance_id=3815358934223063788
+C5ctl-ttl30s trip request 0: Ok(err=110)
+C5ctl-ttl30s trip request 1: Ok(err=110)
+C5ctl-ttl30s after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+C5ctl-ttl30s probe while disconnected: ready=false | state=HALF_OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C5ctl-ttl30s request 300 ms later (still disconnected): Err(16) | state=HALF_OPEN server_calls=2 (code=2 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C5ctl-ttl30s reconnected; queued probe: ready=true err=0 | state=CLOSED server_calls=3 (code=3 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=1 pending_fu=0
+C5ctl-ttl30s poll 0 t+75.320133ms: Ok(err=0) | state=CLOSED server_calls=4 (code=4 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=1 pending_fu=0
+C5ctl-ttl30s POLL RESULT over 451.489504ms (~9 open intervals): rejected_16=0 admitted_ok=6 other=0 server_calls_delta=6
+ok
+test c5_queued_probe_expires_in_offline_queue_and_wedges ... D [<unknown>:0] 2026-11-29 19:40:33.955 | Server: generated instance_id=6054107014124606504
+C5-ttl100 trip request 0: Ok(err=110)
+C5-ttl100 trip request 1: Ok(err=110)
+C5-ttl100 after trip: state=OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=0 closed_tr=0 pending_fu=0
+C5-ttl100 probe while disconnected: ready=false | state=HALF_OPEN server_calls=2 (code=2 hold=0 late=0) rejections=0 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C5-ttl100 request 300 ms later (still disconnected): Err(16) | state=HALF_OPEN server_calls=2 (code=2 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C5-ttl100 reconnected; queued probe: ready=true err=110 | state=HALF_OPEN server_calls=2 (code=2 hold=0 late=0) rejections=1 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C5-ttl100 poll 0 t+75.122123ms: Err(16) | state=HALF_OPEN server_calls=2 (code=2 hold=0 late=0) rejections=2 open_tr=1 half_open_tr=1 closed_tr=0 pending_fu=0
+C5-ttl100 POLL RESULT over 450.831331ms (~9 open intervals): rejected_16=6 admitted_ok=0 other=0 server_calls_delta=0
+ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.45s
+

@@ -1,0 +1,121 @@
+# client-misc: ./run.sh (c1 c2a c2b c3 c4 c5 c6 c7 c4-cpp)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+=== c1
+[c1] connect rc=0
+[c1] request_async(arg=-1) -> Ok
+[c1] server saw async request: xid=0 slot=0 arg=Some(-1)
+[c1] CONTROL future xid=1 slot=1: ready=true err=0 value=111; async callback invocations=0
+[c1] issued 16383 future requests, server saw 16383; colliding = Some((16384, 16382)) (xid, index)
+[c1] before reply: pending_future_count=16383
+[c1] after server replied to future xid=16384 (slot 0) with value 5555: async callback calls=["async-callback(err=0, len=8, value=Some(5555))"]; future X ready=false; pending_future_count=16383
+[c1] after server replied to async xid=0 with value 7777: async callback calls=["async-callback(err=0, len=8, value=Some(5555))"] (count 1); future X ready=false; pending_future_count=16383
+[c1] future X get_error_code() -> 110 after 1000 ms (110 = timed out); ready=false
+[c1] CONTROL 2: reply to xid=2 (slot 2) -> future index 0 ready=true value=4040; async callback count still 1
+=== c1 exit=0
+=== c2a
+[c2a] baseline: established client->server sockets=0 socket fds in process=2
+[c2a] connect #1 rc=0; established=1 fds=5
+[c2a] connect #2 rc=0; +1s: server conn#1 EOF=false server conn#2 EOF=false; established=2 fds=8
+[c2a] CONTROL after client.close(): server conn#2 EOF=true; server conn#1 EOF=false; established=1 fds=6
+[c2a] after drop(client) +500ms: server conn#1 EOF=false established=1
+[c2a] after poll.shutdown(): server conn#1 EOF=true established=0
+=== c2a exit=0
+=== c2b
+[c2b] phase0: connect(A:40049) rc=0
+[c2b] phase1: server A closed+listener dropped; reconnect loop failing (>=3 refused dials seen)=true
+[c2b] phase2: connect(B) rc=0 at t=206ms; client.connected()=true
+[c2b] phase2 (+1s after connect(B)): events=11 of which refused-dial on_error=10; old ClientConnection still alive=true
+[c2b]    phase2 event t=206ms on_connected on ThreadId(1)/Some("main")
+[c2b]    phase2 event t=302ms on_error(101, factory connect failed: ConnectionRefused) on ThreadId(4)/None
+[c2b]    phase2 event t=402ms on_error(101, factory connect failed: ConnectionRefused) on ThreadId(4)/None
+[c2b]    phase2 event t=503ms on_error(101, factory connect failed: ConnectionRefused) on ThreadId(4)/None
+[c2b]    phase2 event t=603ms on_error(101, factory connect failed: ConnectionRefused) on ThreadId(4)/None
+[c2b]    phase2 event t=703ms on_error(101, factory connect failed: ConnectionRefused) on ThreadId(4)/None
+[c2b] phase3: server A back on port 40049; orphan accepted=true; phase3 events:
+[c2b]    phase3 event t=1305ms on_connected on ThreadId(4)/None
+[c2b]    phase3 event t=1305ms on_reconnected(true) on ThreadId(4)/None
+[c2b] phase3: client.connection() is still B=true; orphan socket EOF=Some(false); old ClientConnection alive=false
+[c2b] after close+drop(client): orphan socket EOF=Some(false)
+=== c2b exit=0
+=== c3
+[c3:configure-inside-on_connected] connect rc=0; after connect: has_connection=true connected=true
+[c3:configure-inside-on_connected]   inside on_connected: has_connection=false connected=false
+[c3:configure-inside-on_connected]   inside on_connected: client.request -> Err(107)
+[c3:configure-inside-on_connected]   inside on_connected: called set_buffering_config(BufferingConfig::disabled())
+[c3:configure-inside-on_connected] server closed; disconnected=true; request while disconnected -> Ok ; pending_request_count=1  (Err(107) = disabled config in effect; Ok = default QUEUE config still in effect)
+[c3:CONTROL-configure-after-connect] connect rc=0; after connect: has_connection=true connected=true
+[c3:CONTROL-configure-after-connect]   after connect returned: called set_buffering_config(BufferingConfig::disabled())
+[c3:CONTROL-configure-after-connect] server closed; disconnected=true; request while disconnected -> Err(107) ; pending_request_count=0  (Err(107) = disabled config in effect; Ok = default QUEUE config still in effect)
+=== c3 exit=0
+=== c4
+[c4] connect rc=0; closer thread = ThreadId(1)/Some("main")
+[c4] request_async -> Ok; server saw frames: Some((0, 14680183, Some(1))) Some((1, 14680183, Some(2))) (server never replies)
+[c4] poll thread ThreadId(2)/None blocked in a job: true
+[c4] immediately after client.close() returned (poll thread still blocked=true):
+[c4]   async callback err=107 len=0 thread=ThreadId(1)/Some("main") same_as_close_caller=true while_inside_close()=true
+[c4]   async callback invocations=1; future ready=true error=107
+[c4] after releasing poll thread: async callback invocations=1
+=== c4 exit=0
+=== c5
+[c5] child status=ExitStatus(unix_wait_status(0))
+[c5] ---- child stdout ----
+[c5] | MARK log level now=4 (DEBUG=4)
+[c5] | MARK connecting to closed port 127.0.0.1:46141
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.459 | [PollThread] starting its Lion runtime
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.459 | create a fiber scheduler
+[c5] | MARK connect rc=111 on_error=["101 factory connect failed: ConnectionRefused"]
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] Called from TID=2636414
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] Sending CmdShutdown
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] CmdShutdown sent
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] Acquiring join_handle lock...
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] join_handle lock acquired
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] Calling thread.join()...
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread] driver stopped, tearing down
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread] poll thread exiting
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [Reactor::~Reactor] Starting destruction, all_events_.len()=0, fibers_.size()=0
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [Reactor::~Reactor] Destructor body complete, about to destroy member variables
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] thread.join() completed!
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] Released join_handle lock
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] Complete
+[c5] | MARK control: emitting an ERROR line through srpc::logging::log_line
+[c5] | E [<unknown>:0] 2026-11-29 19:41:44.660 | control error line
+[c5] | MARK end
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::~PollThread] Destructor called from TID=2636414
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] Called from TID=2636414
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::shutdown] Already called, returning
+[c5] | D [<unknown>:0] 2026-11-29 19:41:44.660 | [PollThread::~PollThread] Destructor complete
+[c5] ---- child stderr ----
+[c5] ERROR ('E ') lines during refused connect: stdout=0 stderr=0; control ERROR lines after marker=1
+=== c5 exit=0
+=== c6
+[c6:DROP_OLDEST] connect rc=0; max_pending=0; disconnected=true; request#1 -> Ok (queue len 1); request#2 -> Ok (queue len 1); request#1 now: ready err=11
+[c6:DROP_OLDEST] reconnect rc=0; server received replayed request args: [Some(102)]
+[c6:DROP_NEWEST] connect rc=0; max_pending=0; disconnected=true; request#1 -> Err(11) (queue len 0); request#2 -> Err(11) (queue len 0); request#1 now: -
+[c6:FAIL_FAST] connect rc=0; max_pending=0; disconnected=true; request#1 -> Err(11) (queue len 0); request#2 -> Err(11) (queue len 0); request#1 now: -
+=== c6 exit=0
+=== c7
+[c7:epipe] exit status=ExitStatus(unix_wait_status(6)) code=None signal=Some(6) (SIGABRT=6)
+[c7:epipe] | child: SigIgn:	0000000000001000 (bit 12 set => SIGPIPE ignored)
+[c7:epipe] | child: calling FdSink::write_bytes(16 bytes) on pipe with closed read end inside catch_unwind
+[c7:eagain] exit status=ExitStatus(unix_wait_status(6)) code=None signal=Some(6) (SIGABRT=6)
+[c7:eagain] | child: probe pipe: wrote 65536 bytes then error WouldBlock (raw os error Some(11))
+[c7:eagain] | child: calling FdSink::write_bytes(1 MiB) on a non-blocking pipe nobody reads, inside catch_unwind
+[c7:ok-blocking] exit status=ExitStatus(unix_wait_status(0)) code=Some(0) signal=None (SIGABRT=6)
+[c7:ok-blocking] | child: CONTROL blocking pipe with reader: write_bytes(1 MiB) returned; reader got 1048576 bytes
+[c7:verify] exit status=ExitStatus(unix_wait_status(0)) code=Some(0) signal=None (SIGABRT=6)
+[c7:verify] | child: CONTROL verify failure (FdSource EOF after 2 of 8 bytes): caught_panic=true
+[c7:verify] !   *** begin stack trace ***
+=== c7 exit=0
+=== c4-cpp
+[c4-cpp] server.start=0 client.connect=0 main thread=131964273081216
+[c4-cpp] request(kEcho) ok=1
+[c4-cpp] request(kSilent) ok=1 request_async(kSilent) ok=1
+[c4-cpp] before close: 1 callback record(s)
+[c4-cpp] immediately after client->close() returned:
+[c4-cpp]   FutureAttr callback [echo-reply] err=0 thread=131964273010368 same_as_close_caller=false while_inside_close()=false
+[c4-cpp]   request_async callback err=107 size=0 thread=131964273081216 same_as_close_caller=true while_inside_close()=true
+[c4-cpp]   FutureAttr callback [pending-at-close] err=107 thread=131964273081216 same_as_close_caller=true while_inside_close()=true
+[c4-cpp] +300ms: total records=3
+=== c4-cpp exit=0

@@ -1,0 +1,88 @@
+# accept-emfile: ./run.sh (control, dip-no-connect, emfile)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+======== scenario: control ========
+  [child 2623967 stdout] @@ START rc=0 port=38229 phase=RUNNING
+  [child 2623967 stdout] @@ RLIMIT_NOFILE getrlimit rc=0 soft=524288 hard=524288
+server port 38229; ss: LISTEN 0      128    127.0.0.1:38229 0.0.0.0:*
+[1] client A connect rc=0
+[1] client A rpc(10): ok reply=11 (0 ms)
+[2] connect during window: raw TCP connect OK (local 127.0.0.1:38962)
+[2] no 'channel listener error' line within 3 s
+[2] read on the window connection: read -> Err kind=WouldBlock errno=Some(11)
+[2] ss: LISTEN 0      128    127.0.0.1:38229 0.0.0.0:*
+[3] attempt 1 after restore: raw TCP connect OK (local 127.0.0.1:59424)
+[3] attempt 1 fresh srpc client: connect rc=0 (0 ms); rpc: ok reply=102 (0 ms)
+[3] attempt 1 ss: LISTEN 0      128    127.0.0.1:38229 0.0.0.0:*
+[3] attempt 2 after restore: raw TCP connect OK (local 127.0.0.1:59446)
+[3] attempt 2 fresh srpc client: connect rc=0 (0 ms); rpc: ok reply=103 (0 ms)
+[3] attempt 2 ss: LISTEN 0      128    127.0.0.1:38229 0.0.0.0:*
+[3] attempt 3 after restore: raw TCP connect OK (local 127.0.0.1:59464)
+[3] attempt 3 fresh srpc client: connect rc=0 (0 ms); rpc: ok reply=104 (0 ms)
+[3] attempt 3 ss: LISTEN 0      128    127.0.0.1:38229 0.0.0.0:*
+[4] client A (pre-existing connection) rpc(20): ok reply=21 (0 ms)
+  -> child: phase
+  [child 2623967 stdout] @@ PHASE RUNNING bound_port=38229
+  -> child: quit
+  [child 2623967 stdout] @@ QUIT (process::exit(0) without Server teardown)
+child exit: exit status: 0
+
+======== scenario: dip-no-connect ========
+  [child 2624409 stdout] @@ START rc=0 port=38273 phase=RUNNING
+  [child 2624409 stdout] @@ RLIMIT_NOFILE getrlimit rc=0 soft=524288 hard=524288
+server port 38273; ss: LISTEN 0      128    127.0.0.1:38273 0.0.0.0:*
+[1] client A connect rc=0
+[1] client A rpc(10): ok reply=11 (0 ms)
+  -> child: exhaust
+  [child 2624409 stdout] @@ EXHAUSTED setrlimit(soft=0) rc=0; probe: dup(2) failed errno=24 (Too many open files (os error 24))
+  -> child: restore
+  [child 2624409 stdout] @@ RESTORED setrlimit(soft=524288) rc=0; probe: dup(2) ok fd=7
+[3] attempt 1 after restore: raw TCP connect OK (local 127.0.0.1:40768)
+[3] attempt 1 fresh srpc client: connect rc=0 (0 ms); rpc: ok reply=102 (0 ms)
+[3] attempt 1 ss: LISTEN 0      128    127.0.0.1:38273 0.0.0.0:*
+[3] attempt 2 after restore: raw TCP connect OK (local 127.0.0.1:40772)
+[3] attempt 2 fresh srpc client: connect rc=0 (0 ms); rpc: ok reply=103 (0 ms)
+[3] attempt 2 ss: LISTEN 0      128    127.0.0.1:38273 0.0.0.0:*
+[3] attempt 3 after restore: raw TCP connect OK (local 127.0.0.1:40788)
+[3] attempt 3 fresh srpc client: connect rc=0 (0 ms); rpc: ok reply=104 (0 ms)
+[3] attempt 3 ss: LISTEN 0      128    127.0.0.1:38273 0.0.0.0:*
+[4] client A (pre-existing connection) rpc(20): ok reply=21 (0 ms)
+  -> child: phase
+  [child 2624409 stdout] @@ PHASE RUNNING bound_port=38273
+  -> child: quit
+  [child 2624409 stdout] @@ QUIT (process::exit(0) without Server teardown)
+child exit: exit status: 0
+
+======== scenario: emfile ========
+  [child 2624619 stdout] @@ START rc=0 port=38203 phase=RUNNING
+  [child 2624619 stdout] @@ RLIMIT_NOFILE getrlimit rc=0 soft=524288 hard=524288
+server port 38203; ss: LISTEN 0      128    127.0.0.1:38203 0.0.0.0:*
+[1] client A connect rc=0
+[1] client A rpc(10): ok reply=11 (0 ms)
+  -> child: exhaust
+  [child 2624619 stdout] @@ EXHAUSTED setrlimit(soft=0) rc=0; probe: dup(2) failed errno=24 (Too many open files (os error 24))
+[2] connect during window: raw TCP connect OK (local 127.0.0.1:48392)
+  [child 2624619 stdout] W [<unknown>:0] 2026-11-29 19:39:41.361 | srpc::Server: channel listener error Internal: socket accept failed
+[2] observed listener error line within 3 s: W [<unknown>:0] 2026-11-29 19:39:41.361 | srpc::Server: channel listener error Internal: socket accept failed
+[2] read on the window connection: read -> Err kind=ConnectionReset errno=Some(104)
+[2] ss: no LISTEN socket on port
+  -> child: restore
+  [child 2624619 stdout] @@ RESTORED setrlimit(soft=524288) rc=0; probe: dup(2) ok fd=5
+[3] attempt 1 after restore: raw TCP connect Err kind=ConnectionRefused errno=Some(111) (Connection refused (os error 111))
+[3] attempt 1 fresh srpc client: connect rc=111 (1 ms)
+[3] attempt 1 ss: no LISTEN socket on port
+[3] attempt 2 after restore: raw TCP connect Err kind=ConnectionRefused errno=Some(111) (Connection refused (os error 111))
+[3] attempt 2 fresh srpc client: connect rc=111 (0 ms)
+[3] attempt 2 ss: no LISTEN socket on port
+[3] attempt 3 after restore: raw TCP connect Err kind=ConnectionRefused errno=Some(111) (Connection refused (os error 111))
+[3] attempt 3 fresh srpc client: connect rc=111 (0 ms)
+[3] attempt 3 ss: no LISTEN socket on port
+[4] client A (pre-existing connection) rpc(20): ok reply=21 (0 ms)
+  -> child: phase
+  [child 2624619 stdout] @@ PHASE RUNNING bound_port=38203
+  -> child: quit
+  [child 2624619 stdout] @@ QUIT (process::exit(0) without Server teardown)
+child exit: exit status: 0
+
+DONE

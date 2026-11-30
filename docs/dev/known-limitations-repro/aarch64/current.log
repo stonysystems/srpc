@@ -1,0 +1,83 @@
+# aarch64: CLANG=<llvm 22>/bin/clang ./run.sh (qemu-system-aarch64 11.0.3, rustc 1.97.1)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+## part A: aarch64 under qemu-system-aarch64 (bare metal, EL1), today's fiber sources
+=== fp_real
+fiber A : got 2222 want 1111  CORRUPTED
+fiber B : got 3333 want 2222  CORRUPTED
+main    : got 1111 want 3333  CORRUPTED
+states: A=3 B=3
+RESULT: d8-d15 NOT preserved across fiber switches
+qemu exit=3
+=== fp_fixed
+fiber A : got 1111 want 1111  ok
+fiber B : got 2222 want 2222  ok
+main    : got 3333 want 3333  ok
+states: A=3 B=3
+RESULT: all FP values preserved
+qemu exit=0
+=== rust_real
+rust fiber A    : got 2222 want 1111  CORRUPTED
+rust fiber B    : got 3333 want 2222  CORRUPTED
+rust scheduler  : got 1111 want 3333  CORRUPTED
+RESULT: d8-d15 NOT preserved across fiber switches (Rust code)
+qemu exit=3
+=== rust_fixed
+rust fiber A    : got 1111 want 1111  ok
+rust fiber B    : got 2222 want 2222  ok
+rust scheduler  : got 3333 want 3333  ok
+RESULT: all FP values preserved (Rust code)
+qemu exit=0
+=== fpcr_real
+main: FPCR before resume=0x0000000000000000
+fiber: set FPCR=0x0000000000c00000, yield
+main: FPCR after resume returned=0x0000000000c00000
+RESULT: fiber's FPCR rounding mode leaked into main
+qemu exit=1
+=== x86_64 fpenv (native)
+main: before resume                          MXCSR=0x1f80 (RC=nearest) x87CW=0x037f (RC=nearest)
+fiber: entered                               MXCSR=0x1f80 (RC=nearest) x87CW=0x037f (RC=nearest)
+fiber: after fesetround(FE_TOWARDZERO), yield MXCSR=0x7f80 (RC=toward-zero) x87CW=0x0f7f (RC=toward-zero)
+main: srpc_fiber_resume returned             MXCSR=0x7f80 (RC=toward-zero) x87CW=0x0f7f (RC=toward-zero)
+main: fesetround(FE_UPWARD), resume fiber    MXCSR=0x5f80 (RC=up) x87CW=0x0b7f (RC=up)
+fiber: resumed                               MXCSR=0x5f80 (RC=up) x87CW=0x0b7f (RC=up)
+main: fiber finished                         MXCSR=0x5f80 (RC=up) x87CW=0x0b7f (RC=up)
+RESULT: fiber's rounding mode leaked into main across resume: YES
+RESULT: main's rounding mode leaked into the fiber across yield: YES
+exit=0
+
+## part B: K28, c_char on aarch64-unknown-linux-gnu
+today's signatures:
+<repo>/rpc/server.rs:992:    pub unsafe fn start(&mut self, bind_addr: *const i8) -> i32 {
+<repo>/rpc/client.rs:1670:    pub fn connect(&self, addr: *const i8, client: bool) -> i32 {
+176:pub type c_char = i8;
+--- probe_aarch64_uncast: exit=1; E0308: 3
+probe.rs:17:35
+   |                             ----- ^^^^^^^^^^^^^^^^ expected `*const i8`, found `*const u8`
+probe.rs:11:29
+probe.rs:18:28
+   |                    ------- ^^^^^^^^^^^^^^^^ expected `*const i8`, found `*const u8`
+probe.rs:12:22
+probe.rs:20:28
+   |                    ------- ^^^^^^^^^^^^^^^^^^^^^^^ expected `*const i8`, found `*const u8`
+--- probe_cstring_aarch64_uncast: exit=1; E0308: 2
+probe_cstring.rs:14:38
+   |                                ----- ^^^^^^^^^^^^^^^^ expected `*const i8`, found `*const u8`
+probe_cstring.rs:9:29
+probe_cstring.rs:15:31
+   |                       ------- ^^^^^^^^^^^^^^^^ expected `*const i8`, found `*const u8`
+probe_cstring.rs:10:22
+--- probe_aarch64_cast_only: exit=0; E0308: 0
+--- probe_cstring_aarch64_cast_only: exit=0; E0308: 0
+--- cchar_aarch64: exit=1; E0308: 1
+cchar.rs:3:27
+    core::ffi::c_char on aarch64-linux: expected `()`, found `u8`
+uncast call sites (grep, as measured for the book):
+  tests/*_rust.rs, (connect|start)(...as_ptr()) lines: 49
+    of which .start(: 22
+    of which .connect(: 27
+    c"...".as_ptr() literals: 16
+    files: 17
+    multi-line calls (.connect( or .start( at end of line): 0
+  bench/src: bench/src/bin/rpc_echo.rs:83 bench/src/bin/rpc_echo.rs:86 

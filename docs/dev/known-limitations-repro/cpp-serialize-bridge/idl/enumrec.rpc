@@ -1,0 +1,9 @@
+// IDL struct whose field is a C++ unscoped enum that has its own 1-byte serialize/deserialize pair.
+%%
+namespace idlprobe
+
+struct erec {
+    app::Color col;
+    i32 after;
+};
+%%

@@ -1,0 +1,526 @@
+# malformed-frame: ./run.sh (drive, all five claims; debug build)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+##### Claim 1: request header truncation over TCP
+
+=== TCP server case: control: well-formed FAST_I64(21), xid 1
+  hostile peer writes frame [0d 00 00 00 01 01 72 e0 00 15 00 00 00 00 00 00 00]
+  reply on the hostile connection: REPLY xid=1 error=0 server_id=1122751506339868803 payload=i64 42
+  server child still running 2s after the frame
+  liveness probe (same connection, xid 99, FAST_I64(21)): REPLY xid=99 error=0 server_id=1122751506339868803 payload=i64 42
+  liveness probe (new connection, xid 100, FAST_I64(21)): REPLY xid=100 error=0 server_id=1122751506339868803 payload=i64 42
+  child final status: STILL RUNNING at end of case; driver killed it (killed by signal 9 (SIGKILL))
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:30.995 | Server: generated instance_id=1122751506339868803
+    $ D [<unknown>:0] 2026-11-29 19:49:30.995 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:30.995 | create a fiber scheduler
+  stderr marker lines (7 of 7 total):
+    | [server] listening on 127.0.0.1:35033 pid=2706937
+    | [server] dispatch rpc_id=0xe07201 xid=1 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+  stderr last 6 lines:
+    > [server] dispatch rpc_id=0xe07201 xid=1 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+
+=== TCP server case: control: empty body (size 0)
+  hostile peer writes frame [00 00 00 00]
+  reply on the hostile connection: NO REPLY within the wait
+  server child still running 2s after the frame
+  liveness probe (same connection, xid 99, FAST_I64(21)): REPLY xid=99 error=0 server_id=3436070354270822404 payload=i64 42
+  liveness probe (new connection, xid 100, FAST_I64(21)): REPLY xid=100 error=0 server_id=3436070354270822404 payload=i64 42
+  child final status: STILL RUNNING at end of case; driver killed it (killed by signal 9 (SIGKILL))
+  child stdout (srpc log sink) lines: 4
+    $ D [<unknown>:0] 2026-11-29 19:49:33.001 | Server: generated instance_id=3436070354270822404
+    $ D [<unknown>:0] 2026-11-29 19:49:33.001 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:33.001 | create a fiber scheduler
+    $ W [<unknown>:0] 2026-11-29 19:49:33.002 | srpc::ServerConnection: empty channel-mode request frame, dropping
+  stderr marker lines (5 of 5 total):
+    | [server] listening on 127.0.0.1:45849 pid=2708091
+    | [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+  stderr last 5 lines:
+    > [server] listening on 127.0.0.1:45849 pid=2708091
+    > [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+
+=== TCP server case: control: full xid (7), no rpc_id
+  hostile peer writes frame [01 00 00 00 07]
+  reply on the hostile connection: REPLY xid=7 error=22 server_id=6236083107779785100 payload=0 bytes []
+  server child still running 2s after the frame
+  liveness probe (same connection, xid 99, FAST_I64(21)): REPLY xid=99 error=0 server_id=6236083107779785100 payload=i64 42
+  liveness probe (new connection, xid 100, FAST_I64(21)): REPLY xid=100 error=0 server_id=6236083107779785100 payload=i64 42
+  child final status: STILL RUNNING at end of case; driver killed it (killed by signal 9 (SIGKILL))
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:37.050 | Server: generated instance_id=6236083107779785100
+    $ D [<unknown>:0] 2026-11-29 19:49:37.050 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:37.050 | create a fiber scheduler
+  stderr marker lines (5 of 5 total):
+    | [server] listening on 127.0.0.1:40861 pid=2708846
+    | [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+  stderr last 5 lines:
+    > [server] listening on 127.0.0.1:40861 pid=2708846
+    > [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+
+=== TCP server case: control: full xid (8), 2 of 4 rpc_id bytes
+  hostile peer writes frame [03 00 00 00 08 01 72]
+  reply on the hostile connection: REPLY xid=8 error=22 server_id=3838316822570783990 payload=0 bytes []
+  server child still running 2s after the frame
+  liveness probe (same connection, xid 99, FAST_I64(21)): REPLY xid=99 error=0 server_id=3838316822570783990 payload=i64 42
+  liveness probe (new connection, xid 100, FAST_I64(21)): REPLY xid=100 error=0 server_id=3838316822570783990 payload=i64 42
+  child final status: STILL RUNNING at end of case; driver killed it (killed by signal 9 (SIGKILL))
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:39.056 | Server: generated instance_id=3838316822570783990
+    $ D [<unknown>:0] 2026-11-29 19:49:39.056 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:39.057 | create a fiber scheduler
+  stderr marker lines (5 of 5 total):
+    | [server] listening on 127.0.0.1:40795 pid=2709190
+    | [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+  stderr last 5 lines:
+    > [server] listening on 127.0.0.1:40795 pid=2709190
+    > [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+
+=== TCP server case: hostile: body = [0x80] (v64 leader announces 2 bytes, 1 present)
+  hostile peer writes frame [01 00 00 00 80]
+  reply on the hostile connection: EOF (peer closed)
+  server child exited within 2s: killed by signal 6 (SIGABRT)
+  child final status: killed by signal 6 (SIGABRT)
+  child stdout (srpc log sink) lines: 4
+    $ D [<unknown>:0] 2026-11-29 19:49:41.071 | Server: generated instance_id=3414500410508228717
+    $ D [<unknown>:0] 2026-11-29 19:49:41.071 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:41.072 | create a fiber scheduler
+    $ F [<unknown>:0] 2026-11-29 19:49:41.072 | [PollThread] a task on the poll thread panicked; aborting, as the poll thread always has
+  stderr marker lines (3 of 63 total):
+    | [server] listening on 127.0.0.1:44901 pid=2709581
+    | thread '<unnamed>' (2709584) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 763
+  stderr last 6 lines:
+    >   ***  end stack trace  ***
+    > 
+    > thread '<unnamed>' (2709584) panicked at <repo>/src/../base/debugging.rs:148:5:
+    > verify failed at <repo>/src/../misc/serializable.rs, line 763
+
+=== TCP server case: hostile: body = [0xfe 00 00] (v64 leader announces 8 bytes, 3 present)
+  hostile peer writes frame [03 00 00 00 fe 00 00]
+  reply on the hostile connection: EOF (peer closed)
+  server child exited within 2s: killed by signal 6 (SIGABRT)
+  child final status: killed by signal 6 (SIGABRT)
+  child stdout (srpc log sink) lines: 4
+    $ D [<unknown>:0] 2026-11-29 19:49:41.086 | Server: generated instance_id=3596063100701639076
+    $ D [<unknown>:0] 2026-11-29 19:49:41.086 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:41.086 | create a fiber scheduler
+    $ F [<unknown>:0] 2026-11-29 19:49:41.086 | [PollThread] a task on the poll thread panicked; aborting, as the poll thread always has
+  stderr marker lines (3 of 63 total):
+    | [server] listening on 127.0.0.1:45651 pid=2709585
+    | thread '<unnamed>' (2709588) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 763
+  stderr last 6 lines:
+    >   ***  end stack trace  ***
+    > 
+    > thread '<unnamed>' (2709588) panicked at <repo>/src/../base/debugging.rs:148:5:
+    > verify failed at <repo>/src/../misc/serializable.rs, line 763
+
+##### Claims 2 and 3: truncated i64 arguments over TCP, book-style failed() guard
+
+=== TCP server case: control: well-formed SLOW_I64(21) (reg_rpc, fiber), xid 1
+  hostile peer writes frame [0d 00 00 00 01 02 72 e0 00 15 00 00 00 00 00 00 00]
+  reply on the hostile connection: REPLY xid=1 error=0 server_id=5648497620328232383 payload=i64 42
+  server child still running 2s after the frame
+  liveness probe (same connection, xid 99, FAST_I64(21)): REPLY xid=99 error=0 server_id=5648497620328232383 payload=i64 42
+  liveness probe (new connection, xid 100, FAST_I64(21)): REPLY xid=100 error=0 server_id=5648497620328232383 payload=i64 42
+  child final status: STILL RUNNING at end of case; driver killed it (killed by signal 9 (SIGKILL))
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:41.100 | Server: generated instance_id=5648497620328232383
+    $ D [<unknown>:0] 2026-11-29 19:49:41.100 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:41.100 | create a fiber scheduler
+  stderr marker lines (7 of 7 total):
+    | [server] listening on 127.0.0.1:32833 pid=2709598
+    | [server] dispatch rpc_id=0xe07202 xid=1 thread="<unnamed>" in_fiber=true
+    | [server] i64 decode returned value=21 failed()=false
+    | [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+  stderr last 6 lines:
+    > [server] dispatch rpc_id=0xe07202 xid=1 thread="<unnamed>" in_fiber=true
+    > [server] i64 decode returned value=21 failed()=false
+    > [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+
+=== TCP server case: control: FAST_STR with invalid UTF-8 (guard positive control), xid 4
+  hostile peer writes frame [08 00 00 00 04 03 72 e0 00 02 ff fe]
+  reply on the hostile connection: REPLY xid=4 error=22 server_id=1341828155047923103 payload=0 bytes []
+  server child still running 2s after the frame
+  liveness probe (same connection, xid 99, FAST_I64(21)): REPLY xid=99 error=0 server_id=1341828155047923103 payload=i64 42
+  liveness probe (new connection, xid 100, FAST_I64(21)): REPLY xid=100 error=0 server_id=1341828155047923103 payload=i64 42
+  child final status: STILL RUNNING at end of case; driver killed it (killed by signal 9 (SIGKILL))
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:43.110 | Server: generated instance_id=1341828155047923103
+    $ D [<unknown>:0] 2026-11-29 19:49:43.110 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:43.110 | create a fiber scheduler
+  stderr marker lines (8 of 8 total):
+    | [server] listening on 127.0.0.1:39103 pid=2709800
+    | [server] dispatch rpc_id=0xe07203 xid=4 thread="<unnamed>" in_fiber=false
+    | [server] String decode returned, failed()=true
+    | [server] GUARD FIRED: reject_malformed_request for rpc 0xe07203
+    | [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+  stderr last 6 lines:
+    > [server] String decode returned, failed()=true
+    > [server] GUARD FIRED: reject_malformed_request for rpc 0xe07203
+    > [server] dispatch rpc_id=0xe07201 xid=99 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [server] dispatch rpc_id=0xe07201 xid=100 thread="<unnamed>" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+
+=== TCP server case: hostile: FAST_I64 header, 0 argument bytes, xid 2
+  hostile peer writes frame [05 00 00 00 02 01 72 e0 00]
+  reply on the hostile connection: EOF (peer closed)
+  server child exited within 2s: killed by signal 6 (SIGABRT)
+  child final status: killed by signal 6 (SIGABRT)
+  child stdout (srpc log sink) lines: 4
+    $ D [<unknown>:0] 2026-11-29 19:49:45.121 | Server: generated instance_id=9013773066467144172
+    $ D [<unknown>:0] 2026-11-29 19:49:45.121 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.121 | create a fiber scheduler
+    $ F [<unknown>:0] 2026-11-29 19:49:45.122 | [PollThread] a task on the poll thread panicked; aborting, as the poll thread always has
+  stderr marker lines (4 of 63 total):
+    | [server] listening on 127.0.0.1:38243 pid=2709815
+    | [server] dispatch rpc_id=0xe07201 xid=2 thread="<unnamed>" in_fiber=false
+    | thread '<unnamed>' (2709818) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+  stderr last 6 lines:
+    >   ***  end stack trace  ***
+    > 
+    > thread '<unnamed>' (2709818) panicked at <repo>/src/../base/debugging.rs:148:5:
+    > verify failed at <repo>/src/../misc/serializable.rs, line 733
+
+=== TCP server case: hostile: FAST_I64 header, 3 of 8 argument bytes, xid 3
+  hostile peer writes frame [08 00 00 00 03 01 72 e0 00 01 02 03]
+  reply on the hostile connection: EOF (peer closed)
+  server child exited within 2s: killed by signal 6 (SIGABRT)
+  child final status: killed by signal 6 (SIGABRT)
+  child stdout (srpc log sink) lines: 4
+    $ D [<unknown>:0] 2026-11-29 19:49:45.125 | Server: generated instance_id=5367676826677604042
+    $ D [<unknown>:0] 2026-11-29 19:49:45.126 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.126 | create a fiber scheduler
+    $ F [<unknown>:0] 2026-11-29 19:49:45.126 | [PollThread] a task on the poll thread panicked; aborting, as the poll thread always has
+  stderr marker lines (4 of 63 total):
+    | [server] listening on 127.0.0.1:43385 pid=2709819
+    | [server] dispatch rpc_id=0xe07201 xid=3 thread="<unnamed>" in_fiber=false
+    | thread '<unnamed>' (2709822) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+  stderr last 6 lines:
+    >   ***  end stack trace  ***
+    > 
+    > thread '<unnamed>' (2709822) panicked at <repo>/src/../base/debugging.rs:148:5:
+    > verify failed at <repo>/src/../misc/serializable.rs, line 733
+
+=== TCP server case: hostile: SLOW_I64 (reg_rpc) header, 0 argument bytes, xid 5
+  hostile peer writes frame [05 00 00 00 05 02 72 e0 00]
+  reply on the hostile connection: EOF (peer closed)
+  server child exited within 2s: killed by signal 6 (SIGABRT)
+  child final status: killed by signal 6 (SIGABRT)
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:45.130 | Server: generated instance_id=7370946211950860805
+    $ D [<unknown>:0] 2026-11-29 19:49:45.130 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.130 | create a fiber scheduler
+  stderr marker lines (7 of 72 total):
+    | [server] listening on 127.0.0.1:37147 pid=2709823
+    | [server] dispatch rpc_id=0xe07202 xid=5 thread="<unnamed>" in_fiber=true
+    | thread '<unnamed>' (2709826) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | thread '<unnamed>' (2709826) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/core/src/panicking.rs:225:5:
+    | panic in a function that cannot unwind
+    | thread caused non-unwinding panic. aborting.
+  stderr last 6 lines:
+    >   19:     0x586391bbc9d4 - fiber_task_entry_thunk
+    >                                at <repo>/src/../reactor/reactor.rs:5456:1
+    >   20:     0x586391c71ae4 - srpc_fiber_entry_trampoline
+    >                                at <repo>/reactor/srpc_fiber.c:24:3
+    >   21:                0x0 - <unknown>
+    > thread caused non-unwinding panic. aborting.
+
+=== TCP server case: hostile: SLOW_I64 (reg_rpc) header, 3 of 8 argument bytes, xid 6
+  hostile peer writes frame [08 00 00 00 06 02 72 e0 00 01 02 03]
+  reply on the hostile connection: EOF (peer closed)
+  server child exited within 2s: killed by signal 6 (SIGABRT)
+  child final status: killed by signal 6 (SIGABRT)
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:45.153 | Server: generated instance_id=1167577813529098768
+    $ D [<unknown>:0] 2026-11-29 19:49:45.153 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.153 | create a fiber scheduler
+  stderr marker lines (7 of 72 total):
+    | [server] listening on 127.0.0.1:37279 pid=2709828
+    | [server] dispatch rpc_id=0xe07202 xid=6 thread="<unnamed>" in_fiber=true
+    | thread '<unnamed>' (2709831) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | thread '<unnamed>' (2709831) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/core/src/panicking.rs:225:5:
+    | panic in a function that cannot unwind
+    | thread caused non-unwinding panic. aborting.
+  stderr last 6 lines:
+    >   19:     0x5bec7ca7c9d4 - fiber_task_entry_thunk
+    >                                at <repo>/src/../reactor/reactor.rs:5456:1
+    >   20:     0x5bec7cb31ae4 - srpc_fiber_entry_trampoline
+    >                                at <repo>/reactor/srpc_fiber.c:24:3
+    >   21:                0x0 - <unknown>
+    > thread caused non-unwinding panic. aborting.
+
+=== BinaryReadArchive guard in isolation (claim 3)
+  child final status: exited with code 0
+  child stdout (srpc log sink) lines: 0
+  stderr marker lines (14 of 120 total):
+    | [archive] i64 from 8 bytes (control): returned value=42 failed()=false  -> guard would not fire
+    | thread 'main' (2709832) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | [archive] i64 from 0 bytes: PANICKED (verify failed at <repo>/src/../misc/serializable.rs, line 733) -> guard never reached
+    | thread 'main' (2709832) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | [archive] i64 from 3 bytes: PANICKED (verify failed at <repo>/src/../misc/serializable.rs, line 733) -> guard never reached
+    | thread 'main' (2709832) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | [archive] i64 from 7 bytes: PANICKED (verify failed at <repo>/src/../misc/serializable.rs, line 733) -> guard never reached
+    | [archive] String with invalid UTF-8 [02 ff fe]: failed()=true (positive control)
+    | thread 'main' (2709832) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | [archive] truncated String [02 61]: PANICKED (verify failed at <repo>/src/../misc/serializable.rs, line 733)
+  stderr last 6 lines:
+    >   ***  end stack trace  ***
+    > 
+    > thread 'main' (2709832) panicked at <repo>/src/../base/debugging.rs:148:5:
+    > verify failed at <repo>/src/../misc/serializable.rs, line 733
+    > [archive] truncated String [02 61]: PANICKED (verify failed at <repo>/src/../misc/serializable.rs, line 733)
+
+##### Claim 4: short reply bodies to a real Client over TCP
+
+=== TCP client case: control: full reply header + i64 42
+  raw listener got request frame [00 01 72 e0 00 15 00 00 00 00 00 00 00] xid=0 rpc_id=0xe07201
+  raw listener replies with frame [0b 00 00 00 00 00 05 2a 00 00 00 00 00 00 00]
+  client child: exited with code 0
+  child final status: exited with code 0
+  child stdout (srpc log sink) lines: 2
+    $ D [<unknown>:0] 2026-11-29 19:49:45.188 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.188 | create a fiber scheduler
+  stderr marker lines (4 of 4 total):
+    | [client] connect rc=0
+    | [client] request sent, polling future
+    | [client] future ready: error=0 value=42
+    | [client] CLIENT PROCESS SURVIVED
+  stderr last 4 lines:
+    > [client] connect rc=0
+    > [client] request sent, polling future
+    > [client] future ready: error=0 value=42
+    > [client] CLIENT PROCESS SURVIVED
+
+=== TCP client case: hostile: reply body = [0x80]
+  raw listener got request frame [00 01 72 e0 00 15 00 00 00 00 00 00 00] xid=0 rpc_id=0xe07201
+  raw listener replies with frame [01 00 00 00 80]
+  client child: killed by signal 6 (SIGABRT)
+  child final status: killed by signal 6 (SIGABRT)
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:45.209 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.209 | create a fiber scheduler
+    $ F [<unknown>:0] 2026-11-29 19:49:45.219 | [PollThread] a task on the poll thread panicked; aborting, as the poll thread always has
+  stderr marker lines (4 of 63 total):
+    | [client] connect rc=0
+    | [client] request sent, polling future
+    | thread '<unnamed>' (2709844) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 763
+  stderr last 6 lines:
+    >   ***  end stack trace  ***
+    > 
+    > thread '<unnamed>' (2709844) panicked at <repo>/src/../base/debugging.rs:148:5:
+    > verify failed at <repo>/src/../misc/serializable.rs, line 763
+
+=== TCP client case: hostile: reply body empty (size 0)
+  raw listener got request frame [00 01 72 e0 00 15 00 00 00 00 00 00 00] xid=0 rpc_id=0xe07201
+  raw listener replies with frame [00 00 00 00]
+  client child: killed by signal 6 (SIGABRT)
+  child final status: killed by signal 6 (SIGABRT)
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:45.231 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.231 | create a fiber scheduler
+    $ F [<unknown>:0] 2026-11-29 19:49:45.240 | [PollThread] a task on the poll thread panicked; aborting, as the poll thread always has
+  stderr marker lines (4 of 63 total):
+    | [client] connect rc=0
+    | [client] request sent, polling future
+    | thread '<unnamed>' (2709848) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 758
+  stderr last 6 lines:
+    >   ***  end stack trace  ***
+    > 
+    > thread '<unnamed>' (2709848) panicked at <repo>/src/../base/debugging.rs:148:5:
+    > verify failed at <repo>/src/../misc/serializable.rs, line 758
+
+=== TCP client case: hostile: reply body = the request's xid only (no error, no server id)
+  raw listener got request frame [00 01 72 e0 00 15 00 00 00 00 00 00 00] xid=0 rpc_id=0xe07201
+  raw listener replies with frame [01 00 00 00 00]
+  client child: killed by signal 6 (SIGABRT)
+  child final status: killed by signal 6 (SIGABRT)
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:45.253 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.253 | create a fiber scheduler
+    $ F [<unknown>:0] 2026-11-29 19:49:45.262 | [PollThread] a task on the poll thread panicked; aborting, as the poll thread always has
+  stderr marker lines (4 of 63 total):
+    | [client] connect rc=0
+    | [client] request sent, polling future
+    | thread '<unnamed>' (2709852) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 744
+  stderr last 6 lines:
+    >   ***  end stack trace  ***
+    > 
+    > thread '<unnamed>' (2709852) panicked at <repo>/src/../base/debugging.rs:148:5:
+    > verify failed at <repo>/src/../misc/serializable.rs, line 744
+
+##### Claim 5: the same malformed requests over the in-memory channel
+
+=== in-memory case: control
+  child final status: exited with code 0
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:45.275 | Server: generated instance_id=7787098658035693499
+    $ D [<unknown>:0] 2026-11-29 19:49:45.275 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.275 | create a fiber scheduler
+  stderr marker lines (11 of 11 total):
+    | [inmem] sender thread = Some("main")
+    | [inmem] case control: sending body [01 01 72 e0 00 15 00 00 00 00 00 00 00]
+    | [server] dispatch rpc_id=0xe07201 xid=1 thread="main" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [inmem] send_frame returned normally: None
+    | [inmem] reply to case frame: xid=1 error=0 server_id=7787098658035693499 payload=i64 42
+    | [server] dispatch rpc_id=0xe07201 xid=99 thread="main" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [inmem] follow-up send_frame returned None
+    | [inmem] follow-up reply: xid=99 error=0 server_id=7787098658035693499 payload=i64 42
+    | [inmem] IN-MEMORY CHILD SURVIVED
+  stderr last 6 lines:
+    > [inmem] reply to case frame: xid=1 error=0 server_id=7787098658035693499 payload=i64 42
+    > [server] dispatch rpc_id=0xe07201 xid=99 thread="main" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [inmem] follow-up send_frame returned None
+    > [inmem] follow-up reply: xid=99 error=0 server_id=7787098658035693499 payload=i64 42
+    > [inmem] IN-MEMORY CHILD SURVIVED
+
+=== in-memory case: xid-0x80
+  child final status: exited with code 0
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:45.285 | Server: generated instance_id=4127725781431824080
+    $ D [<unknown>:0] 2026-11-29 19:49:45.285 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.286 | create a fiber scheduler
+  stderr marker lines (10 of 46 total):
+    | [inmem] sender thread = Some("main")
+    | [inmem] case xid-0x80: sending body [80]
+    | thread 'main' (2709858) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 763
+    | [inmem] PANIC CAUGHT by catch_unwind on thread Some("main"): verify failed at <repo>/src/../misc/serializable.rs, line 763
+    | [server] dispatch rpc_id=0xe07201 xid=99 thread="main" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [inmem] follow-up send_frame returned None
+    | [inmem] follow-up reply: xid=99 error=0 server_id=4127725781431824080 payload=i64 42
+    | [inmem] IN-MEMORY CHILD SURVIVED
+  stderr last 6 lines:
+    > [inmem] PANIC CAUGHT by catch_unwind on thread Some("main"): verify failed at <repo>/src/../misc/serializable.rs, line 763
+    > [server] dispatch rpc_id=0xe07201 xid=99 thread="main" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [inmem] follow-up send_frame returned None
+    > [inmem] follow-up reply: xid=99 error=0 server_id=4127725781431824080 payload=i64 42
+    > [inmem] IN-MEMORY CHILD SURVIVED
+
+=== in-memory case: fast-truncated-i64
+  child final status: exited with code 0
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:45.297 | Server: generated instance_id=6762698341779000089
+    $ D [<unknown>:0] 2026-11-29 19:49:45.297 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.297 | create a fiber scheduler
+  stderr marker lines (11 of 46 total):
+    | [inmem] sender thread = Some("main")
+    | [inmem] case fast-truncated-i64: sending body [02 01 72 e0 00 01 02 03]
+    | [server] dispatch rpc_id=0xe07201 xid=2 thread="main" in_fiber=false
+    | thread 'main' (2709862) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | [inmem] PANIC CAUGHT by catch_unwind on thread Some("main"): verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | [server] dispatch rpc_id=0xe07201 xid=99 thread="main" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [inmem] follow-up send_frame returned None
+    | [inmem] follow-up reply: xid=99 error=0 server_id=6762698341779000089 payload=i64 42
+    | [inmem] IN-MEMORY CHILD SURVIVED
+  stderr last 6 lines:
+    > [inmem] PANIC CAUGHT by catch_unwind on thread Some("main"): verify failed at <repo>/src/../misc/serializable.rs, line 733
+    > [server] dispatch rpc_id=0xe07201 xid=99 thread="main" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [inmem] follow-up send_frame returned None
+    > [inmem] follow-up reply: xid=99 error=0 server_id=6762698341779000089 payload=i64 42
+    > [inmem] IN-MEMORY CHILD SURVIVED
+
+=== in-memory case: slow-truncated-i64
+  child final status: killed by signal 6 (SIGABRT)
+  child stdout (srpc log sink) lines: 4
+    $ D [<unknown>:0] 2026-11-29 19:49:45.309 | Server: generated instance_id=6698181860025675757
+    $ D [<unknown>:0] 2026-11-29 19:49:45.309 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.309 | create a fiber scheduler
+    $ D [<unknown>:0] 2026-11-29 19:49:45.309 | create a fiber scheduler
+  stderr marker lines (8 of 73 total):
+    | [inmem] sender thread = Some("main")
+    | [inmem] case slow-truncated-i64: sending body [03 02 72 e0 00 01 02 03]
+    | [server] dispatch rpc_id=0xe07202 xid=3 thread="main" in_fiber=true
+    | thread 'main' (2709866) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | thread 'main' (2709866) panicked at /rustc/8bab26f4f68e0e26f0bb7960be334d5b520ea452/library/core/src/panicking.rs:225:5:
+    | panic in a function that cannot unwind
+    | thread caused non-unwinding panic. aborting.
+  stderr last 6 lines:
+    >   19:     0x5bfc14b919d4 - fiber_task_entry_thunk
+    >                                at <repo>/src/../reactor/reactor.rs:5456:1
+    >   20:     0x5bfc14c46ae4 - srpc_fiber_entry_trampoline
+    >                                at <repo>/reactor/srpc_fiber.c:24:3
+    >   21:                0x0 - <unknown>
+    > thread caused non-unwinding panic. aborting.
+
+=== in-memory case: client-truncated-i64
+  child final status: exited with code 0
+  child stdout (srpc log sink) lines: 3
+    $ D [<unknown>:0] 2026-11-29 19:49:45.330 | Server: generated instance_id=1797407136152874981
+    $ D [<unknown>:0] 2026-11-29 19:49:45.330 | [PollThread] starting its Lion runtime
+    $ D [<unknown>:0] 2026-11-29 19:49:45.330 | create a fiber scheduler
+  stderr marker lines (9 of 49 total):
+    | [inmem] sender thread = Some("main")
+    | [server] dispatch rpc_id=0xe07201 xid=0 thread="main" in_fiber=false
+    | thread 'main' (2709954) panicked at <repo>/src/../base/debugging.rs:148:5:
+    | verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | [inmem] PANIC CAUGHT by catch_unwind on thread Some("main"): verify failed at <repo>/src/../misc/serializable.rs, line 733
+    | [server] dispatch rpc_id=0xe07201 xid=1 thread="main" in_fiber=false
+    | [server] i64 decode returned value=21 failed()=false
+    | [inmem] follow-up reply error=0 value=42
+    | [inmem] IN-MEMORY CHILD SURVIVED
+  stderr last 6 lines:
+    > [inmem] PANIC CAUGHT by catch_unwind on thread Some("main"): verify failed at <repo>/src/../misc/serializable.rs, line 733
+    > [server] dispatch rpc_id=0xe07201 xid=1 thread="main" in_fiber=false
+    > [server] i64 decode returned value=21 failed()=false
+    > [inmem] follow-up reply error=0 value=42
+    > [inmem] IN-MEMORY CHILD SURVIVED

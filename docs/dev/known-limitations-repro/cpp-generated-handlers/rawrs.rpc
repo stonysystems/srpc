@@ -1,0 +1,5 @@
+namespace rawrs
+
+abstract service RawRs {
+    raw snr(i32 mode | rusty::String s, i32 n);
+};

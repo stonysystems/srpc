@@ -1,0 +1,232 @@
+# cpp-generated-handlers: ./run.sh (generator check, 10 builds, 3 compile checks, 26 scenarios)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+generator: cdc.h unchanged
+generator: cdcrs.h unchanged
+generator: rawrs.h unchanged
+generator: typedrs.h unchanged
+=== rs_compile (an IDL rusty::String output on a non-raw method; expected to fail to compile)
+rs_compile: compile failed: static assertion failed due to requirement 'std::is_constructible_v<cdcrs::AltRsService::RpcSnrResponse, const cdcrs::AltRsService::RpcSnrResponse &>': Result::Ok lvalue requires copy-constructible or clone()-able payload
+=== raw_compile (raw_compile is expected to compile; typed_compile, the same outputs on a non-raw method, is not)
+raw_compile: compiled
+=== typed_compile (raw_compile is expected to compile; typed_compile, the same outputs on a non-raw method, is not)
+typed_compile: compile failed: static assertion failed due to requirement 'std::is_constructible_v<typedrs::TypedRsService::RpcSnrResponse, const typedrs::TypedRsService::RpcSnrResponse &>': Result::Ok lvalue requires copy-constructible or clone()-able payload
+=== raw_sync
+mode=0 rc=0 s="hello" (len 5) n=42 (pre-set -777, wire 42)
+mode=1 rc=0 s="" (len 0) n=-777 (pre-set -777, wire 42)
+rc=0
+=== decode_1-good
+[book snippet, first decode] returned normally after 0 ms
+resp.result=6 get_error_code=0
+[book snippet, second decode of same Future] THREW rusty::panic::AnyException after 0 ms: what()="verify failed at <repo>/build/goal0-crate-cpp/srpc.serializable.cppm, line 4468"
+resp2.result=-999
+rc=0
+=== decode_1-err
+[book snippet on error reply] THREW rusty::panic::AnyException after 0 ms: what()="verify failed at <repo>/build/goal0-crate-cpp/srpc.serializable.cppm, line 4468"
+afterwards: get_error_code=5 resp.result=-999
+
+rc=0
+=== decode_1-err-nocatch
+<repo>/docs/dev/known-limitations-repro/cpp-generated-handlers/run.sh: line 26: 2767430 Aborted                 timeout 60 "$@" > "$OUT/$tag.out" 2> "$OUT/$tag.err"
+running book snippet on error reply with no try/catch
+libc++abi: terminating due to uncaught exception of type rusty::panic::AnyException: verify failed at <repo>/build/goal0-crate-cpp/srpc.serializable.cppm, line 4468
+rc=134
+=== decode_1-timeout
+[book snippet on timed-out future] THREW rusty::panic::AnyException after 1000 ms: what()="verify failed at <repo>/build/goal0-crate-cpp/srpc.serializable.cppm, line 4468"
+afterwards: get_error_code=110 resp.result=-999
+rc=0
+=== decode_1-timeout-nocatch
+<repo>/docs/dev/known-limitations-repro/cpp-generated-handlers/run.sh: line 26: 2767445 Aborted                 timeout 60 "$@" > "$OUT/$tag.out" 2> "$OUT/$tag.err"
+running book snippet on timed-out future with no try/catch
+libc++abi: terminating due to uncaught exception of type rusty::panic::AnyException: verify failed at <repo>/build/goal0-crate-cpp/srpc.serializable.cppm, line 4468
+rc=134
+=== decode_3-errzero
+[resolve() on Err(0) reply] THREW rusty::panic::AnyException after 0 ms: what()="verify failed at <repo>/build/goal0-crate-cpp/srpc.serializable.cppm, line 4468"
+get_error_code=0
+rc=0
+=== decode_3-twice
+#1 is_ok=1 result=6
+[resolve() #1] returned normally after 0 ms
+[resolve() #2 on the same typed future] THREW rusty::panic::AnyException after 0 ms: what()="verify failed at <repo>/build/goal0-crate-cpp/srpc.serializable.cppm, line 4468"
+rc=0
+=== decode_3-utf8-std
+mode=0 is_ok=1 s.size=5 s[0]=0x68 n=42 (sentinel 42)
+[std::string field, valid UTF-8] returned normally after 0 ms
+mode=1 is_ok=1 s.size=2 s[0]=0xff n=42 (sentinel 42)
+[std::string field, invalid UTF-8] returned normally after 0 ms
+rc=0
+=== decode_3-utf8-user
+mode=0 get_error_code=0
+mode=0 manual decode (copy): after s: failed()=0 pos=6
+mode=0 manual decode (copy): after n: failed()=0 pos=10 n=42 (pre-set -777, wire 42)
+mode=0 resolve is_ok=1 s.size=5 n=42 (wire sentinel 42)
+[U8Str (rusty::String decode) field, valid UTF-8: resolve()] returned normally after 0 ms
+mode=1 get_error_code=0
+mode=1 manual decode (copy): after s: failed()=1 pos=3
+mode=1 manual decode (copy): after n: failed()=1 pos=3 n=-777 (pre-set -777, wire 42)
+mode=1 resolve is_ok=1 s.size=0 n=220752921 (wire sentinel 42)
+[U8Str (rusty::String decode) field, invalid UTF-8: resolve()] returned normally after 0 ms
+rc=0
+=== decode_pat_3-utf8-user
+mode=0 get_error_code=0
+mode=0 manual decode (copy): after s: failed()=0 pos=6
+mode=0 manual decode (copy): after n: failed()=0 pos=10 n=42 (pre-set -777, wire 42)
+mode=0 resolve is_ok=1 s.size=5 n=42 (wire sentinel 42)
+[U8Str (rusty::String decode) field, valid UTF-8: resolve()] returned normally after 0 ms
+mode=1 get_error_code=0
+mode=1 manual decode (copy): after s: failed()=1 pos=3
+mode=1 manual decode (copy): after n: failed()=1 pos=3 n=-777 (pre-set -777, wire 42)
+mode=1 resolve is_ok=1 s.size=0 n=-1431655766 (wire sentinel 42)
+[U8Str (rusty::String decode) field, invalid UTF-8: resolve()] returned normally after 0 ms
+rc=0
+=== short_control
+server child pid=2767506 port=46121 scenario=control
+request_with_options is_ok=1
+reply result=6
+client: get_error_code=0 after 0 ms
+[after truncated request] server child 2767506: ALIVE
+fresh client well-formed sum(1,2,3) -> 6
+[end] server child 2767506: ALIVE
+rc=0
+=== short_book
+server child pid=2767516 port=46583 scenario=book
+request_with_options is_ok=1
+client: get_error_code=107 after 1 ms
+[after truncated request] server child 2767516: KILLED by signal 6 (Aborted)
+fresh client: connect FAILED
+fresh client well-formed sum(1,2,3) -> -2147483648
+[end] server child 2767516: already reaped (dead)
+rc=0
+=== short_plain
+server child pid=2767529 port=45961 scenario=plain
+request is_ok=1
+client: get_error_code=107 after 1 ms
+[after truncated request] server child 2767529: KILLED by signal 6 (Aborted)
+fresh client: connect FAILED
+fresh client well-formed sum(1,2,3) -> -2147483648
+[end] server child 2767529: already reaped (dead)
+rc=0
+=== short_fast
+server child pid=2767539 port=33747 scenario=fast
+request is_ok=1
+client: get_error_code=107 after 0 ms
+[after truncated request] server child 2767539: KILLED by signal 6 (Aborted)
+fresh client: connect FAILED
+fresh client well-formed sum(1,2,3) -> -2147483648
+[end] server child 2767539: already reaped (dead)
+rc=0
+=== asanprobe
+about to read dead stack slot
+==2767614==ERROR: AddressSanitizer: stack-use-after-return on address 0x784eeb8f0060 at pc 0x5b6a1c19833c bp 0x7ffd0ac06cd0 sp 0x7ffd0ac06cc8
+READ of size 4 at 0x784eeb8f0060 thread T0
+Address 0x784eeb8f0060 is located in stack of thread T0 at offset 32 in frame
+SUMMARY: AddressSanitizer: stack-use-after-return <repo>/docs/dev/known-limitations-repro/cpp-generated-handlers/asanprobe.cc:8:13 in main
+rc=1
+=== async_async
+req#1 (v=111) sent; parked=1
+req#2 (v=222) sent; parked=1
+opening gate #1 (resumes handler #1, which now reads req.v)
+reply#1: before(copied)=111 after(req.v)=222
+reply#2: before(copied)=222 after(req.v)=222
+slot 0: entry_tid=2767893 resume_tid=2767893
+slot 0: &req=0x7752c7c188b4  poll-thread stack=[0x7752c742b000,0x7752c7c2b000) -> &req IS ON the poll thread's stack
+slot 0: frame@entry=0x7752c7c18560 frame@resume=0x7752c7c18dc0 ; &req is BELOW frame@resume (stack grows down: below => popped region)
+slot 0: req.v read at entry=111, req.v read after resume=222
+slot 1: entry_tid=2767893 resume_tid=2767893
+slot 1: &req=0x7752c7c188b4  poll-thread stack=[0x7752c742b000,0x7752c7c2b000) -> &req IS ON the poll thread's stack
+slot 1: frame@entry=0x7752c7c18560 frame@resume=0x7752c7c18dc0 ; &req is BELOW frame@resume (stack grows down: below => popped region)
+slot 1: req.v read at entry=222, req.v read after resume=222
+rc=0
+=== async_asan_async
+req#1 (v=111) sent; parked=1
+req#2 (v=222) sent; parked=1
+opening gate #1 (resumes handler #1, which now reads req.v)
+==2768070==ERROR: AddressSanitizer: stack-use-after-return on address 0x7ab0380f0020 at pc 0x5f2dcf0d8c38 bp 0x7ab0399edc90 sp 0x7ab0399edc88
+READ of size 4 at 0x7ab0380f0020 thread T1
+rc=1
+=== async_async-copyonly
+req#1 (v=111) sent; parked=1
+req#2 (v=222) sent; parked=1
+opening gate #1 (resumes handler #1, which now reads req.v)
+reply#1: before(copied)=-111 after(req.v)=-111
+reply#2: before(copied)=-222 after(req.v)=-222
+slot 0: entry_tid=2768302 resume_tid=2768302
+slot 0: &req=0x7981cba528b4  poll-thread stack=[0x7981cb265000,0x7981cba65000) -> &req IS ON the poll thread's stack
+slot 0: frame@entry=0x7981cba52560 frame@resume=0x7981cba52dc0 ; &req is BELOW frame@resume (stack grows down: below => popped region)
+slot 0: req.v read at entry=-111, req.v read after resume=-111
+slot 1: entry_tid=2768302 resume_tid=2768302
+slot 1: &req=0x7981cba528b4  poll-thread stack=[0x7981cb265000,0x7981cba65000) -> &req IS ON the poll thread's stack
+slot 1: frame@entry=0x7981cba52560 frame@resume=0x7981cba52dc0 ; &req is BELOW frame@resume (stack grows down: below => popped region)
+slot 1: req.v read at entry=-222, req.v read after resume=-222
+rc=0
+=== async_asan_async-copyonly
+req#1 (v=111) sent; parked=1
+req#2 (v=222) sent; parked=1
+opening gate #1 (resumes handler #1, which now reads req.v)
+reply#1: before(copied)=-111 after(req.v)=-111
+reply#2: before(copied)=-222 after(req.v)=-222
+slot 0: entry_tid=2768333 resume_tid=2768333
+slot 0: &req=0x72587d0f0020  poll-thread stack=[0x72587e200000,0x72587ea00000) -> &req is NOT on the poll thread's stack
+slot 0: frame@entry=0x72587e9ed400 frame@resume=0x72587e9edd60 ; &req is BELOW frame@resume (stack grows down: below => popped region)
+slot 0: req.v read at entry=-111, req.v read after resume=-111
+slot 1: entry_tid=2768333 resume_tid=2768333
+slot 1: &req=0x72587d0f0920  poll-thread stack=[0x72587e200000,0x72587ea00000) -> &req is NOT on the poll thread's stack
+slot 1: frame@entry=0x72587e9ed400 frame@resume=0x72587e9edd60 ; &req is BELOW frame@resume (stack grows down: below => popped region)
+slot 1: req.v read at entry=-222, req.v read after resume=-222
+rc=0
+=== async_defer
+
+dget(v=333) sent; parked=1
+sum(7000,70,7) -> 7077
+[server poll thread, after handler returned] retained &req=0x77495e996de4; value at entry=333
+[server poll thread] req.v read through retained reference=30537
+dget client error code=2 (1 = value intact, 2 = value changed)
+rc=0
+=== async_asan_defer
+
+dget(v=333) sent; parked=1
+sum(7000,70,7) -> 7077
+[server poll thread, after handler returned] retained &req=0x7a02f44f1c20; value at entry=333
+==2768370==ERROR: AddressSanitizer: stack-use-after-return on address 0x7a02f44f1c20 at pc 0x60493682210e bp 0x7a02f66e6f10 sp 0x7a02f66e6f08
+READ of size 4 at 0x7a02f44f1c20 thread T1
+Address 0x7a02f44f1c20 is located in stack of thread T1 at offset 32 in frame
+SUMMARY: AddressSanitizer: stack-use-after-return <repo>/docs/dev/known-limitations-repro/cpp-generated-handlers/t_async.cc:82:28 in main::$_0::operator()() const
+rc=1
+=== weak
+parked hold+2 defers: 1
+[A: before close, server poll thread] upgrade: SOME  connected()=1 is_closed()=0
+client->close()
+server observed close (is_closed()==1 through an upgraded handle): 1
+[B: after close, Server alive, server poll thread] upgrade: SOME  connected()=0 is_closed()=1
+=== BEGIN B: ServerConnection::reply through the upgraded handle ===
+reply() returned normally (void; no status available)
+=== END B ===
+=== BEGIN B2: DeferredReply::reply() (parked #1) ===
+=== END B2 ===
+destroying Server
+[C: after Server destroyed, server poll thread] upgrade: NONE
+=== BEGIN C2: DeferredReply::reply() (parked #2) ===
+=== END C2 ===
+rc=0
+=== extra_job-readd
+idle poll thread: 9 context switches in 1 s (baseline)
+first submission: runs=1 ready_=0 done_=1
+after re-adding the same OneTimeJob: runs=1 ; poll thread 964 context switches in 1 s
+control: three distinct OneTimeJobs -> runs=3
+two submissions of one Arc before it ran -> runs=1
+rc=0
+=== extra_attr-close
+main tid=2768594 client poll tid=2768596
+parked=1
+after close(): cb_count=1 cb_tid=2768594 (main=2768594, client poll=2768596) cb_code=107 ran_inside_close=1
+rc=0
+=== extra_attr-timeout
+main tid=2768601 client poll tid=2768603
+control parked=1
+control (no prior wait): cb_count=1 cb_tid=2768603 (client poll=2768603) code=0
+case parked=1
+get_error_code() before reply -> 110 after 1000 ms
+after the late reply: cb_count=0 ready()=0 get_error_code()=0
+after close(): cb_count=0
+rc=0

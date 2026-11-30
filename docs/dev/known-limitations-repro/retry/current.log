@@ -1,0 +1,276 @@
+# retry: ./run.sh (s1 s2server s2local s3 s4 s5 s6race s6wrap, each twice; debug build)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+=== s1 run 1
+S1 server port 40761
+  [t=    1ms server S1] APPERR reply xid=1 value=42 error=42
+S1 RESULT app_error code=42 opts=with_retry(3,300) wait_with_options=true get_error_code=42 retry_count=0 timeout_type=NONE elapsed_ms=0 server_invocations=1 retry_attempts_metric_delta=0
+  [t= 1503ms server S1] APPERR reply xid=3 value=104 error=104
+S1 RESULT app_error code=104 opts=with_retry(3,300) wait_with_options=true get_error_code=104 retry_count=0 timeout_type=NONE elapsed_ms=1 server_invocations=1 retry_attempts_metric_delta=0
+  [t= 3004ms server S1] APPERR reply xid=5 value=110 error=110
+S1 RESULT app_error code=110 opts=with_retry(3,300) wait_with_options=true get_error_code=110 retry_count=0 timeout_type=NONE elapsed_ms=0 server_invocations=1 retry_attempts_metric_delta=0
+  [t= 4505ms server S1] BLACK invocation #1 xid=7 (no reply)
+  [t= 4653ms server S1] BLACK invocation #2 xid=8 (no reply)
+  [t= 4855ms server S1] BLACK invocation #3 xid=9 (no reply)
+  [t= 5155ms server S1] BLACK invocation #4 xid=10 (no reply)
+S1 RESULT control_black_hole opts=with_retry(3,100) wait_with_options=false get_error_code=110 retry_count=3 timeout_type=RESPONSE_TIMEOUT elapsed_ms=750 server_invocations=4 retry_attempts_metric_delta=3
+  [t= 5756ms server S1] SLOW start xid=12 sleep=350ms
+  [t= 6004ms server S1] SLOW start xid=13 sleep=350ms
+  [t= 6106ms server S1] SLOW reply xid=12 value=350 error=0
+  [t= 6304ms server S1] SLOW start xid=14 sleep=350ms
+  [t= 6355ms server S1] SLOW reply xid=13 value=350 error=0
+  [t= 6654ms server S1] SLOW reply xid=14 value=350 error=0
+S1 RESULT control_slow_350ms opts=with_retry(2,200) wait_with_options=false get_error_code=110 retry_count=2 timeout_type=RESPONSE_TIMEOUT server_invocations=3
+DONE s1 t=7305ms
+EXIT=0
+=== s1 run 2
+S1 server port 40041
+  [t=    1ms server S1] APPERR reply xid=1 value=42 error=42
+S1 RESULT app_error code=42 opts=with_retry(3,300) wait_with_options=true get_error_code=42 retry_count=0 timeout_type=NONE elapsed_ms=0 server_invocations=1 retry_attempts_metric_delta=0
+  [t= 1502ms server S1] APPERR reply xid=3 value=104 error=104
+S1 RESULT app_error code=104 opts=with_retry(3,300) wait_with_options=true get_error_code=104 retry_count=0 timeout_type=NONE elapsed_ms=0 server_invocations=1 retry_attempts_metric_delta=0
+  [t= 3003ms server S1] APPERR reply xid=5 value=110 error=110
+S1 RESULT app_error code=110 opts=with_retry(3,300) wait_with_options=true get_error_code=110 retry_count=0 timeout_type=NONE elapsed_ms=0 server_invocations=1 retry_attempts_metric_delta=0
+  [t= 4504ms server S1] BLACK invocation #1 xid=7 (no reply)
+  [t= 4653ms server S1] BLACK invocation #2 xid=8 (no reply)
+  [t= 4858ms server S1] BLACK invocation #3 xid=9 (no reply)
+  [t= 5148ms server S1] BLACK invocation #4 xid=10 (no reply)
+S1 RESULT control_black_hole opts=with_retry(3,100) wait_with_options=false get_error_code=110 retry_count=3 timeout_type=RESPONSE_TIMEOUT elapsed_ms=744 server_invocations=4 retry_attempts_metric_delta=3
+  [t= 5749ms server S1] SLOW start xid=12 sleep=350ms
+  [t= 5997ms server S1] SLOW start xid=13 sleep=350ms
+  [t= 6100ms server S1] SLOW reply xid=12 value=350 error=0
+  [t= 6300ms server S1] SLOW start xid=14 sleep=350ms
+  [t= 6348ms server S1] SLOW reply xid=13 value=350 error=0
+  [t= 6651ms server S1] SLOW reply xid=14 value=350 error=0
+S1 RESULT control_slow_350ms opts=with_retry(2,200) wait_with_options=false get_error_code=110 retry_count=2 timeout_type=RESPONSE_TIMEOUT server_invocations=3
+DONE s1 t=7302ms
+EXIT=0
+=== s2server run 1
+  [t=    1ms server S2-first] ECHO reply xid=0 value=1 error=0
+S2[server] warm-up echo error=0 first-server echo count=1
+S2 metrics after warm-up: in_flight=0 sent=1 completed=1 failed=0 timed_out=0 retry_attempts=0 queue_drops=0
+S2 after server stop: connected=false state=FAILED at t=2ms
+S2 RESULT coordinator_A with_retry(2,200) value=7: wait_with_options=false err=110 retry_count=2 timeout_type=RESPONSE_TIMEOUT elapsed_ms=1148
+S2 RESULT coordinator_B defaults(timeout 200, non-idempotent) value=8: wait_with_options=false err=110 retry_count=0 timeout_type=RESPONSE_TIMEOUT
+S2 RESULT plain_C value=9: wait_with_options=false err=110
+S2 while still down: offline-queue size (client.pending_request_count)=5 pending_future_count=0
+S2 metrics while down, after coordinators returned: in_flight=0 sent=1 completed=1 failed=0 timed_out=2 retry_attempts=2 queue_drops=0
+S2 before reconnect: offline-queue size=5 t=1151ms
+  [t= 2824ms server S2-second] ECHO reply xid=2 value=7 error=0
+  [t= 2824ms server S2-second] ECHO reply xid=3 value=7 error=0
+  [t= 2824ms server S2-second] ECHO reply xid=4 value=7 error=0
+  [t= 2824ms server S2-second] ECHO reply xid=6 value=8 error=0
+  [t= 2824ms server S2-second] ECHO reply xid=7 value=9 error=0
+S2[server] serving server on port 43859 ; distinct client.reconnect rcs=[16] connected=true at t=2856ms
+S2[server] RESULT after reconnect: serving-server ECHO invocations since outage=5 values=[7, 7, 7, 8, 9] (A copies=3, B copies=1, C copies=1)
+S2 after reconnect: A err=110 B err=110 C err=0 offline-queue size=0 pending_future_count=0
+S2 metrics after replay: in_flight=0 sent=6 completed=6 failed=0 timed_out=2 retry_attempts=2 queue_drops=0
+DONE s2server t=3858ms
+EXIT=0
+=== s2server run 2
+  [t=    1ms server S2-first] ECHO reply xid=0 value=1 error=0
+S2[server] warm-up echo error=0 first-server echo count=1
+S2 metrics after warm-up: in_flight=0 sent=1 completed=1 failed=0 timed_out=0 retry_attempts=0 queue_drops=0
+S2 after server stop: connected=false state=FAILED at t=12ms
+S2 RESULT coordinator_A with_retry(2,200) value=7: wait_with_options=false err=110 retry_count=2 timeout_type=RESPONSE_TIMEOUT elapsed_ms=1151
+S2 RESULT coordinator_B defaults(timeout 200, non-idempotent) value=8: wait_with_options=false err=110 retry_count=0 timeout_type=RESPONSE_TIMEOUT
+S2 RESULT plain_C value=9: wait_with_options=false err=110
+S2 while still down: offline-queue size (client.pending_request_count)=5 pending_future_count=0
+S2 metrics while down, after coordinators returned: in_flight=0 sent=1 completed=1 failed=0 timed_out=2 retry_attempts=2 queue_drops=0
+S2 before reconnect: offline-queue size=5 t=1164ms
+  [t= 2795ms server S2-second] ECHO reply xid=2 value=7 error=0
+  [t= 2795ms server S2-second] ECHO reply xid=3 value=7 error=0
+  [t= 2795ms server S2-second] ECHO reply xid=4 value=7 error=0
+  [t= 2795ms server S2-second] ECHO reply xid=6 value=8 error=0
+  [t= 2795ms server S2-second] ECHO reply xid=7 value=9 error=0
+S2[server] serving server on port 34337 ; distinct client.reconnect rcs=[16] connected=true at t=2820ms
+S2[server] RESULT after reconnect: serving-server ECHO invocations since outage=5 values=[7, 7, 7, 8, 9] (A copies=3, B copies=1, C copies=1)
+S2 after reconnect: A err=110 B err=110 C err=0 offline-queue size=0 pending_future_count=0
+S2 metrics after replay: in_flight=0 sent=6 completed=6 failed=0 timed_out=2 retry_attempts=2 queue_drops=0
+DONE s2server t=3822ms
+EXIT=0
+=== s2local run 1
+  [t=    1ms server S2-first] ECHO reply xid=0 value=1 error=0
+S2[local] warm-up echo error=0 first-server echo count=1
+S2 metrics after warm-up: in_flight=0 sent=1 completed=1 failed=0 timed_out=0 retry_attempts=0 queue_drops=0
+S2 after local ClientConnection::close: connected=false state=DISCONNECTED at t=1ms
+S2 RESULT coordinator_A with_retry(2,200) value=7: wait_with_options=false err=110 retry_count=2 timeout_type=RESPONSE_TIMEOUT elapsed_ms=1150
+S2 RESULT coordinator_B defaults(timeout 200, non-idempotent) value=8: wait_with_options=false err=110 retry_count=0 timeout_type=RESPONSE_TIMEOUT
+S2 RESULT plain_C value=9: wait_with_options=false err=110
+S2 while still down: offline-queue size (client.pending_request_count)=5 pending_future_count=0
+S2 metrics while down, after coordinators returned: in_flight=0 sent=1 completed=1 failed=0 timed_out=2 retry_attempts=2 queue_drops=0
+S2 before reconnect: offline-queue size=5 t=1152ms
+S2[local] serving server on port 34469 ; distinct client.reconnect rcs=[0] connected=true at t=1152ms
+  [t= 1153ms server S2-first] ECHO reply xid=2 value=7 error=0
+  [t= 1153ms server S2-first] ECHO reply xid=3 value=7 error=0
+  [t= 1153ms server S2-first] ECHO reply xid=4 value=7 error=0
+  [t= 1153ms server S2-first] ECHO reply xid=6 value=8 error=0
+  [t= 1153ms server S2-first] ECHO reply xid=7 value=9 error=0
+S2[local] RESULT after reconnect: serving-server ECHO invocations since outage=5 values=[1, 7, 7, 7, 8, 9] (A copies=3, B copies=1, C copies=1)
+S2 after reconnect: A err=110 B err=110 C err=0 offline-queue size=0 pending_future_count=0
+S2 metrics after replay: in_flight=0 sent=6 completed=6 failed=0 timed_out=2 retry_attempts=2 queue_drops=0
+DONE s2local t=2154ms
+EXIT=0
+=== s2local run 2
+  [t=    1ms server S2-first] ECHO reply xid=0 value=1 error=0
+S2[local] warm-up echo error=0 first-server echo count=1
+S2 metrics after warm-up: in_flight=0 sent=1 completed=1 failed=0 timed_out=0 retry_attempts=0 queue_drops=0
+S2 after local ClientConnection::close: connected=false state=DISCONNECTED at t=2ms
+S2 RESULT coordinator_A with_retry(2,200) value=7: wait_with_options=false err=110 retry_count=2 timeout_type=RESPONSE_TIMEOUT elapsed_ms=1151
+S2 RESULT coordinator_B defaults(timeout 200, non-idempotent) value=8: wait_with_options=false err=110 retry_count=0 timeout_type=RESPONSE_TIMEOUT
+S2 RESULT plain_C value=9: wait_with_options=false err=110
+S2 while still down: offline-queue size (client.pending_request_count)=5 pending_future_count=0
+S2 metrics while down, after coordinators returned: in_flight=0 sent=1 completed=1 failed=0 timed_out=2 retry_attempts=2 queue_drops=0
+S2 before reconnect: offline-queue size=5 t=1153ms
+S2[local] serving server on port 45671 ; distinct client.reconnect rcs=[0] connected=true at t=1154ms
+  [t= 1154ms server S2-first] ECHO reply xid=2 value=7 error=0
+  [t= 1154ms server S2-first] ECHO reply xid=3 value=7 error=0
+  [t= 1154ms server S2-first] ECHO reply xid=4 value=7 error=0
+  [t= 1154ms server S2-first] ECHO reply xid=6 value=8 error=0
+  [t= 1154ms server S2-first] ECHO reply xid=7 value=9 error=0
+S2[local] RESULT after reconnect: serving-server ECHO invocations since outage=5 values=[1, 7, 7, 7, 8, 9] (A copies=3, B copies=1, C copies=1)
+S2 after reconnect: A err=110 B err=110 C err=0 offline-queue size=0 pending_future_count=0
+S2 metrics after replay: in_flight=0 sent=6 completed=6 failed=0 timed_out=2 retry_attempts=2 queue_drops=0
+DONE s2local t=2155ms
+EXIT=0
+=== s3 run 1
+  [t=    1ms server S3] SLOW start xid=1 sleep=800ms
+S3a t=300ms coordinator caller wait_with_options=false get_error_code=110 timeout_type=RESPONSE_TIMEOUT ready=false
+  [t=  802ms server S3] SLOW reply xid=1 value=800 error=0
+S3a after late reply (pre-deserialize): err=0 timeout_type=RESPONSE_TIMEOUT ready=false
+S3a RESULT coordinator: first read err=110/RESPONSE_TIMEOUT, after late reply err=0 timeout_type=RESPONSE_TIMEOUT ready=false reply_value=801 (expected 801 if overwritten) pending_future_count=0
+S3b metrics before: in_flight=0 sent=1 completed=1 failed=0 timed_out=0 retry_attempts=0 queue_drops=0
+  [t= 1801ms server S3] SLOW start xid=2 sleep=800ms
+S3b t=300ms plain caller wait_with_options=false get_error_code=110 pending_future_count=1 in_flight=1
+  [t= 2602ms server S3] SLOW reply xid=2 value=800 error=0
+S3b after late reply (pre-deserialize): err=0 ready=false
+S3b RESULT plain late reply: first read err=110 pending=1; after late reply err=0 timeout_type=RESPONSE_TIMEOUT ready=false reply_value=801 pending_future_count=0 in_flight=0
+  [t= 3602ms server S3] BLACK invocation #1 xid=3 (no reply)
+S3c RESULT plain black hole: wait_with_options=false err=110 pending right after timeout=1; 2 s later pending_future_count=1 in_flight=1 err=110
+DONE s3 t=5602ms
+EXIT=0
+=== s3 run 2
+  [t=    1ms server S3] SLOW start xid=1 sleep=800ms
+S3a t=300ms coordinator caller wait_with_options=false get_error_code=110 timeout_type=RESPONSE_TIMEOUT ready=false
+  [t=  802ms server S3] SLOW reply xid=1 value=800 error=0
+S3a after late reply (pre-deserialize): err=0 timeout_type=RESPONSE_TIMEOUT ready=false
+S3a RESULT coordinator: first read err=110/RESPONSE_TIMEOUT, after late reply err=0 timeout_type=RESPONSE_TIMEOUT ready=false reply_value=801 (expected 801 if overwritten) pending_future_count=0
+S3b metrics before: in_flight=0 sent=1 completed=1 failed=0 timed_out=0 retry_attempts=0 queue_drops=0
+  [t= 1802ms server S3] SLOW start xid=2 sleep=800ms
+S3b t=300ms plain caller wait_with_options=false get_error_code=110 pending_future_count=1 in_flight=1
+  [t= 2602ms server S3] SLOW reply xid=2 value=800 error=0
+S3b after late reply (pre-deserialize): err=0 ready=false
+S3b RESULT plain late reply: first read err=110 pending=1; after late reply err=0 timeout_type=RESPONSE_TIMEOUT ready=false reply_value=801 pending_future_count=0 in_flight=0
+  [t= 3602ms server S3] BLACK invocation #1 xid=3 (no reply)
+S3c RESULT plain black hole: wait_with_options=false err=110 pending right after timeout=1; 2 s later pending_future_count=1 in_flight=1 err=110
+DONE s3 t=5602ms
+EXIT=0
+=== s4 run 1
+S4 no_timeout() = timeout_ms=0 total_timeout_ms=0 max_retries=0 idempotent=false
+  [t=    1ms server S4] SLOW start xid=1 sleep=2500ms
+S4a RESULT no_timeout, caller budget 10 s, server delay 2500 ms: wait_with_options=false elapsed_ms=1000 err=110 timeout_type=RESPONSE_TIMEOUT retry_count=0
+  [t= 2502ms server S4] SLOW reply xid=1 value=2500 error=0
+S4a after server replied: err=110 ready=false server_invocations=1 pending_future_count=0
+  [t= 3002ms server S4] SLOW start xid=3 sleep=2500ms
+S4b RESULT no_timeout, caller default wait: wait_with_options=false elapsed_ms=1000 err=110 timeout_type=RESPONSE_TIMEOUT
+  [t= 5503ms server S4] SLOW reply xid=3 value=2500 error=0
+  [t= 6002ms server S4] SLOW start xid=5 sleep=2500ms
+  [t= 8503ms server S4] SLOW reply xid=5 value=2500 error=0
+S4c RESULT control timeout_ms=5000: wait_with_options=true elapsed_ms=2501 err=0 timeout_type=NONE reply_value=2501
+DONE s4 t=8505ms
+EXIT=0
+=== s4 run 2
+S4 no_timeout() = timeout_ms=0 total_timeout_ms=0 max_retries=0 idempotent=false
+  [t=    1ms server S4] SLOW start xid=1 sleep=2500ms
+S4a RESULT no_timeout, caller budget 10 s, server delay 2500 ms: wait_with_options=false elapsed_ms=1000 err=110 timeout_type=RESPONSE_TIMEOUT retry_count=0
+  [t= 2502ms server S4] SLOW reply xid=1 value=2500 error=0
+S4a after server replied: err=110 ready=false server_invocations=1 pending_future_count=0
+  [t= 3002ms server S4] SLOW start xid=3 sleep=2500ms
+S4b RESULT no_timeout, caller default wait: wait_with_options=false elapsed_ms=1000 err=110 timeout_type=RESPONSE_TIMEOUT
+  [t= 5502ms server S4] SLOW reply xid=3 value=2500 error=0
+  [t= 6002ms server S4] SLOW start xid=5 sleep=2500ms
+  [t= 8503ms server S4] SLOW reply xid=5 value=2500 error=0
+S4c RESULT control timeout_ms=5000: wait_with_options=true elapsed_ms=2501 err=0 timeout_type=NONE reply_value=2501
+DONE s4 t=8505ms
+EXIT=0
+=== s5 run 1
+  [t=    1ms server S5] BLACK invocation #1 xid=0 (no reply)
+  [t=    1ms server S5] BLACK invocation #2 xid=1 (no reply)
+  [t=    1ms server S5] BLACK invocation #3 xid=2 (no reply)
+S5a baseline with 3 live never-answered requests: in_flight=3 sent=3 completed=0 failed=0 timed_out=0 retry_attempts=0 queue_drops=0 pending_future_count=3
+  [t=  102ms server S5] BLACK invocation #4 xid=4 (no reply)
+S5a RESULT chain A defaults(timeout 200, 0 retries): wait_with_options=false err=110 timeout_type=RESPONSE_TIMEOUT retry_count=0
+      before: in_flight=3 sent=3 completed=0 failed=0 timed_out=0 retry_attempts=0 queue_drops=0
+      after:  in_flight=2 sent=4 completed=0 failed=0 timed_out=1 retry_attempts=0 queue_drops=0  pending_future_count=3
+  [t=  352ms server S5] BLACK invocation #5 xid=6 (no reply)
+  [t=  552ms server S5] BLACK invocation #6 xid=7 (no reply)
+  [t=  805ms server S5] BLACK invocation #7 xid=8 (no reply)
+S5a RESULT chain B with_retry(2,150): wait_with_options=false err=110 timeout_type=RESPONSE_TIMEOUT retry_count=2
+      before: in_flight=2 sent=4 completed=0 failed=0 timed_out=1 retry_attempts=0 queue_drops=0
+      after:  in_flight=1 sent=7 completed=0 failed=0 timed_out=2 retry_attempts=2 queue_drops=0  pending_future_count=3
+  [t= 1006ms server S5] BLACK invocation #8 xid=10 (no reply)
+S5a RESULT chain C with_retry(3,1000)+total_timeout_ms=250: wait_with_options=false err=110 timeout_type=TOTAL_TIMEOUT retry_count=0
+      before: in_flight=1 sent=7 completed=0 failed=0 timed_out=2 retry_attempts=2 queue_drops=0
+      after:  in_flight=0 sent=8 completed=0 failed=0 timed_out=3 retry_attempts=3 queue_drops=0  pending_future_count=3
+S5a final: live futures still pending (ready=[false, false, false]), pending_future_count=3 in_flight=0
+  [t= 1308ms server S5] BLACK invocation #9 xid=0 (no reply)
+  [t= 1308ms server S5] APPERR reply xid=1 value=104 error=104
+S5b after trip: trip err=104 circuit_state=OPEN pending_future_count=1
+S5b RESULT circuit-open submission: wait_with_options=true err=16 timeout_type=NONE
+      before: in_flight=1 sent=2 completed=0 failed=1 timed_out=0 retry_attempts=0 queue_drops=0
+      after:  in_flight=0 sent=2 completed=0 failed=2 timed_out=0 retry_attempts=0 queue_drops=0  pending_future_count=1 live ready=false server ECHO invocations=0
+S5c RESULT disconnected+FAIL_FAST submission: connected=false wait_with_options=false err=107 timeout_type=CONNECT_TIMEOUT
+      before: in_flight=0 sent=0 completed=0 failed=0 timed_out=0 retry_attempts=0 queue_drops=0
+      after:  in_flight=0 sent=0 completed=0 failed=0 timed_out=1 retry_attempts=0 queue_drops=0
+DONE s5 t=1562ms
+EXIT=0
+=== s5 run 2
+  [t=    1ms server S5] BLACK invocation #1 xid=0 (no reply)
+  [t=    1ms server S5] BLACK invocation #2 xid=1 (no reply)
+  [t=    1ms server S5] BLACK invocation #3 xid=2 (no reply)
+S5a baseline with 3 live never-answered requests: in_flight=3 sent=3 completed=0 failed=0 timed_out=0 retry_attempts=0 queue_drops=0 pending_future_count=3
+  [t=  101ms server S5] BLACK invocation #4 xid=4 (no reply)
+S5a RESULT chain A defaults(timeout 200, 0 retries): wait_with_options=false err=110 timeout_type=RESPONSE_TIMEOUT retry_count=0
+      before: in_flight=3 sent=3 completed=0 failed=0 timed_out=0 retry_attempts=0 queue_drops=0
+      after:  in_flight=2 sent=4 completed=0 failed=0 timed_out=1 retry_attempts=0 queue_drops=0  pending_future_count=3
+  [t=  352ms server S5] BLACK invocation #5 xid=6 (no reply)
+  [t=  549ms server S5] BLACK invocation #6 xid=7 (no reply)
+  [t=  799ms server S5] BLACK invocation #7 xid=8 (no reply)
+S5a RESULT chain B with_retry(2,150): wait_with_options=false err=110 timeout_type=RESPONSE_TIMEOUT retry_count=2
+      before: in_flight=2 sent=4 completed=0 failed=0 timed_out=1 retry_attempts=0 queue_drops=0
+      after:  in_flight=1 sent=7 completed=0 failed=0 timed_out=2 retry_attempts=2 queue_drops=0  pending_future_count=3
+  [t=  999ms server S5] BLACK invocation #8 xid=10 (no reply)
+S5a RESULT chain C with_retry(3,1000)+total_timeout_ms=250: wait_with_options=false err=110 timeout_type=TOTAL_TIMEOUT retry_count=0
+      before: in_flight=1 sent=7 completed=0 failed=0 timed_out=2 retry_attempts=2 queue_drops=0
+      after:  in_flight=0 sent=8 completed=0 failed=0 timed_out=3 retry_attempts=3 queue_drops=0  pending_future_count=3
+S5a final: live futures still pending (ready=[false, false, false]), pending_future_count=3 in_flight=0
+  [t= 1302ms server S5] BLACK invocation #9 xid=0 (no reply)
+  [t= 1302ms server S5] APPERR reply xid=1 value=104 error=104
+S5b after trip: trip err=104 circuit_state=OPEN pending_future_count=1
+S5b RESULT circuit-open submission: wait_with_options=true err=16 timeout_type=NONE
+      before: in_flight=1 sent=2 completed=0 failed=1 timed_out=0 retry_attempts=0 queue_drops=0
+      after:  in_flight=0 sent=2 completed=0 failed=2 timed_out=0 retry_attempts=0 queue_drops=0  pending_future_count=1 live ready=false server ECHO invocations=0
+S5c RESULT disconnected+FAIL_FAST submission: connected=false wait_with_options=false err=107 timeout_type=CONNECT_TIMEOUT
+      before: in_flight=0 sent=0 completed=0 failed=0 timed_out=0 retry_attempts=0 queue_drops=0
+      after:  in_flight=0 sent=0 completed=0 failed=0 timed_out=1 retry_attempts=0 queue_drops=0
+DONE s5 t=1557ms
+EXIT=0
+=== s6race run 1
+S6 RESULT threads=1 per_thread=4000 total=4000 submit_ms=587 ready_with_110_immediately=0 ready_other=0 queue_size=4000 queue_drops=0
+S6 RESULT threads=8 per_thread=500 total=4000 submit_ms=1244 ready_with_110_immediately=85 ready_other=0 queue_size=3915 queue_drops=85
+DONE s6race t=1851ms
+EXIT=0
+=== s6race run 2
+S6 RESULT threads=1 per_thread=4000 total=4000 submit_ms=559 ready_with_110_immediately=0 ready_other=0 queue_size=4000 queue_drops=0
+S6 RESULT threads=8 per_thread=500 total=4000 submit_ms=1060 ready_with_110_immediately=24 ready_other=0 queue_size=3976 queue_drops=24
+DONE s6race t=1643ms
+EXIT=0
+=== s6wrap run 1
+S6wrap RESULT ttl_ms=30000 expire_stale_at(timestamp)=0 expire_stale_at(timestamp-1us)=1 callback_errors=[110] queue_size_after=0
+DONE s6wrap t=0ms
+EXIT=0
+=== s6wrap run 2
+S6wrap RESULT ttl_ms=30000 expire_stale_at(timestamp)=0 expire_stale_at(timestamp-1us)=1 callback_errors=[110] queue_size_after=0
+DONE s6wrap t=0ms
+EXIT=0

@@ -1,0 +1,105 @@
+# cpp-serialize-bridge: ./run.sh (36 cases at -O0 with nm classification, 5 round-trip programs)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+generator: enumrec.h unchanged
+=== cases (each case encodes one value; -O0 keeps the instantiations visible to nm)
+conv_clv           [user serialize(Conv) ran]   bytes=1 hex=02    USER-OVERLOAD BRIDGE GENERIC<app::Conv> ADL-FALLBACK
+conv_lv            [user serialize(Conv) ran]   bytes=1 hex=02    USER-OVERLOAD DISPATCHER<S=app::Conv&> ADL-FALLBACK
+conv_rv            [user serialize(Conv) ran]   bytes=1 hex=02    USER-OVERLOAD DISPATCHER<S=app::Conv> ADL-FALLBACK
+ctl_double_lv      bytes=8 hex=000000000000f83f                   LANE(double const&) DISPATCHER<S=double&>
+ctl_int32_lv       bytes=4 hex=07000000                           LANE(int const&) DISPATCHER<S=int&>
+ctl_int32_rv       bytes=4 hex=07000000                           LANE(int const&) DISPATCHER<S=int>
+enumColor_clv      [user serialize(Color) ran]   bytes=1 hex=02   USER-OVERLOAD BRIDGE GENERIC<app::Color> ADL-FALLBACK
+enumColor_lv       [user serialize(Color) ran]   bytes=1 hex=02   USER-OVERLOAD DISPATCHER<S=app::Color&> ADL-FALLBACK
+enumColor_rv       [user serialize(Color) ran]   bytes=1 hex=02   USER-OVERLOAD DISPATCHER<S=app::Color> ADL-FALLBACK
+enumFixed_clv      [user serialize(Fixed) ran]   bytes=1 hex=02   USER-OVERLOAD BRIDGE GENERIC<app::Fixed> ADL-FALLBACK
+enumFixed_lv       [user serialize(Fixed) ran]   bytes=1 hex=02   USER-OVERLOAD DISPATCHER<S=app::Fixed&> ADL-FALLBACK
+enumFixed_rv       [user serialize(Fixed) ran]   bytes=1 hex=02   USER-OVERLOAD DISPATCHER<S=app::Fixed> ADL-FALLBACK
+str_clv            bytes=4 hex=03616263                           NONTEMPLATE(std::string const&)
+str_lv             bytes=4 hex=03616263                           DISPATCHER<S=std::string&> SUPPORT:void srpc::serialize<WA>(std::string const&, WA&) ADL-FALLBACK
+str_rv             bytes=4 hex=03616263                           DISPATCHER<S=std::string> SUPPORT:void srpc::serialize<WA>(std::string const&, WA&) ADL-FALLBACK
+sv_clv             bytes=4 hex=03616263                           NONTEMPLATE(std::string_view const&)
+sv_lv              bytes=4 hex=03616263                           DISPATCHER<S=std::string_view&> SUPPORT:void srpc::serialize<WA>(std::string_view const&, WA&) ADL-FALLBACK
+sv_rv              bytes=4 hex=03616263                           DISPATCHER<S=std::string_view> SUPPORT:void srpc::serialize<WA>(std::string_view const&, WA&) ADL-FALLBACK
+bareenum_clv       COMPILE-ERROR: no matching function for call to 'serialize'
+bareenum_lv        COMPILE-ERROR: no matching function for call to 'serialize'
+bareenum_rv        COMPILE-ERROR: no matching function for call to 'serialize'
+bool_clv           COMPILE-ERROR: no matching function for call to 'serialize'
+bool_lv            COMPILE-ERROR: no matching function for call to 'serialize'
+bool_rv            COMPILE-ERROR: no matching function for call to 'serialize'
+char_clv           COMPILE-ERROR: no matching function for call to 'serialize'
+char_lv            COMPILE-ERROR: no matching function for call to 'serialize'
+char_rv            COMPILE-ERROR: no matching function for call to 'serialize'
+cstr_clv           COMPILE-ERROR: call to 'serialize' is ambiguous
+cstr_lv            COMPILE-ERROR: call to 'serialize' is ambiguous
+cstr_rv            COMPILE-ERROR: call to 'serialize' is ambiguous
+ctl_intptr_lv      COMPILE-ERROR: no matching function for call to 'serialize'
+ctl_longlong_lv    COMPILE-ERROR: no matching function for call to 'serialize'
+float_clv          COMPILE-ERROR: no matching function for call to 'serialize'
+float_lv           COMPILE-ERROR: no matching function for call to 'serialize'
+float_rv           COMPILE-ERROR: no matching function for call to 'serialize'
+literal            COMPILE-ERROR: call to 'serialize' is ambiguous
+=== user_rt
+enum Color (no fixed type)         rvalue           encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+enum Color (no fixed type)         non-const lvalue encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+enum Color (no fixed type)         const lvalue     encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+enum Fixed : int64_t               rvalue           encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+enum Fixed : int64_t               non-const lvalue encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+enum Fixed : int64_t               const lvalue     encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+struct Conv { operator int() }     rvalue           encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+struct Conv { operator int() }     non-const lvalue encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+struct Conv { operator int() }     const lvalue     encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+control: enum class Scoped         rvalue           encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+control: enum class Scoped         non-const lvalue encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+control: enum class Scoped         const lvalue     encode=1 bytes user_serialize_called=1 | decode consumed=1 of 1 user_deserialize_called=1 value=2 IN-SYNC
+exit=0
+=== pos_rt
+i8 -128                                      hex=80 ROUND-TRIP OK
+i16                                          hex=0080 ROUND-TRIP OK
+i32                                          hex=f9ffffff ROUND-TRIP OK
+i64                                          hex=f7ffffffffffffff ROUND-TRIP OK
+u8                                           hex=ff ROUND-TRIP OK
+u16                                          hex=ffff ROUND-TRIP OK
+u32                                          hex=07000000 ROUND-TRIP OK
+u64                                          hex=0900000000000000 ROUND-TRIP OK
+double                                       hex=000000000000f83f ROUND-TRIP OK
+v32                                          hex=812c ROUND-TRIP OK
+v64                                          hex=7b ROUND-TRIP OK
+std::string (raw bytes, NUL, invalid UTF-8)  hex=05ff00c08061 ROUND-TRIP OK
+std::vector<Point3>                          hex=02000000000000f03f00000000000000400000000000000840000000000000104000000000000014400000000000001840 ROUND-TRIP OK
+std::map<int32_t, Point3>                    hex=0101000000000000000000f03f00000000000000400000000000000840 ROUND-TRIP OK
+std::pair<int32_t, Point3>                   hex=07000000000000000000f03f00000000000000400000000000000840 ROUND-TRIP OK
+std::vector<std::vector<int64_t>> (parity)   hex=03030100000000000000020000000000000003000000000000000002d7dcffffffffffffffffffffffffff7f ROUND-TRIP OK
+std::set<int32_t> (parity)                   hex=020100000003000000 ROUND-TRIP OK
+std::map<int32_t, std::vector<int32_t>>      hex=0201000000010500000003000000020900000008000000 ROUND-TRIP OK
+std::unordered_map<int32_t, std::string>     hex=0103000000057468726565 ROUND-TRIP OK
+std::list<int32_t>                           hex=03030000000300000001000000 ROUND-TRIP OK
+std::pair<int32_t, std::string> (parity)     hex=110000000470616972 ROUND-TRIP OK
+std::vector<std::string> (marshal)           hex=0205616c7068610462657461 ROUND-TRIP OK
+std::map<std::string, std::vector<int>> (m.) hex=01016b020100000002000000 ROUND-TRIP OK
+std::unordered_set<std::string> (marshal)    hex=010178 ROUND-TRIP OK
+std::tuple<int32_t, int64_t> (lane)          hex=010000000200000000000000 ROUND-TRIP OK
+rusty::Vec<int32_t> (lane)                   hex=020100000002000000 ROUND-TRIP OK
+rusty::BTreeMap<int32_t, int64_t> (lane)     hex=02010000000a00000000000000020000001400000000000000 ROUND-TRIP OK
+rusty::String non-const lvalue               hex=026869
+std::string rvalue                           hex=03616263
+std::string non-const lvalue                 hex=03616263
+std::string const lvalue                     hex=03616263
+std::string_view rvalue                      hex=03616263
+std::string_view non-const lvalue            hex=03616263
+std::string_view const lvalue                hex=03616263
+exit=0
+=== str_raw
+rvalue                05ff00c08061  decode OK
+non-const lvalue      05ff00c08061  decode OK
+const lvalue          05ff00c08061  decode OK
+vector<string> (elem) 0105ff00c08061  decode OK
+exit=0
+=== idl_rt
+IDL erec{col=Green, after=0x11223344}: encoded 5 bytes hex=0244332211 (user serialize(Color) calls=1)
+decoded col=2 after=0x11223344 consumed 5 of 5 (user deserialize(Color) calls=1) -> ROUND-TRIP OK
+exit=0
+=== idl_reply
+reply-shape encode: 5 bytes (user serialize(Color) calls=1) -> matches the client's decode (1+4)
+exit=0

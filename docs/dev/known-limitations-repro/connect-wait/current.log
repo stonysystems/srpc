@@ -1,0 +1,141 @@
+# connect-wait: ./run.sh
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+## part 1a: C harness on the C leaf
+[h_gcc_buildrs 10 1200 accepting devnull] exit=0
+RESULT target=10 socket_fd=10 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_gcc_buildrs 1023 1200 accepting devnull] exit=0
+RESULT target=1023 socket_fd=1023 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_gcc_buildrs 1030 1200 accepting devnull] exit=0
+RESULT target=1030 socket_fd=1030 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_gcc_buildrs 1100 1200 accepting devnull] exit=0
+RESULT target=1100 socket_fd=1100 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_gcc_buildrs 1160 1200 accepting devnull] exit=0
+RESULT target=1160 socket_fd=1160 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_gcc_buildrs 1230 1200 accepting devnull] exit=0
+RESULT target=1230 socket_fd=1230 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_gcc_buildrs 1370 1200 accepting devnull] exit=0
+RESULT target=1370 socket_fd=1370 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_gcc_buildrs 2000 1200 accepting devnull] exit=0
+RESULT target=2000 socket_fd=2000 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_gcc_buildrs 10 1200 fullbacklog devnull] exit=0
+RESULT target=10 socket_fd=10 timeout_ms=1200 listener=fullbacklog fillers=devnull connect=-1(Operation now in progress) wait_ret=0 wait_errno=0(Success) elapsed_ms=1201.3 so_error=0 connected=no rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_gcc_buildrs 1100 1200 fullbacklog devnull] exit=0
+RESULT target=1100 socket_fd=1100 timeout_ms=1200 listener=fullbacklog fillers=devnull connect=-1(Operation now in progress) wait_ret=0 wait_errno=0(Success) elapsed_ms=1201.3 so_error=0 connected=no rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_gcc_buildrs 2000 1200 fullbacklog devnull] exit=0
+RESULT target=2000 socket_fd=2000 timeout_ms=1200 listener=fullbacklog fillers=devnull connect=-1(Operation now in progress) wait_ret=0 wait_errno=0(Success) elapsed_ms=1201.4 so_error=0 connected=no rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 10 1200 accepting devnull] exit=0
+RESULT target=10 socket_fd=10 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 1023 1200 accepting devnull] exit=0
+RESULT target=1023 socket_fd=1023 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 1030 1200 accepting devnull] exit=0
+RESULT target=1030 socket_fd=1030 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 1100 1200 accepting devnull] exit=0
+RESULT target=1100 socket_fd=1100 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 1160 1200 accepting devnull] exit=0
+RESULT target=1160 socket_fd=1160 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 1230 1200 accepting devnull] exit=0
+RESULT target=1230 socket_fd=1230 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 1370 1200 accepting devnull] exit=0
+RESULT target=1370 socket_fd=1370 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 2000 1200 accepting devnull] exit=0
+RESULT target=2000 socket_fd=2000 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 10 1200 fullbacklog devnull] exit=0
+RESULT target=10 socket_fd=10 timeout_ms=1200 listener=fullbacklog fillers=devnull connect=-1(Operation now in progress) wait_ret=0 wait_errno=0(Success) elapsed_ms=1201.3 so_error=0 connected=no rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 1100 1200 fullbacklog devnull] exit=0
+RESULT target=1100 socket_fd=1100 timeout_ms=1200 listener=fullbacklog fillers=devnull connect=-1(Operation now in progress) wait_ret=0 wait_errno=0(Success) elapsed_ms=1201.3 so_error=0 connected=no rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_asan_gcc 2000 1200 fullbacklog devnull] exit=0
+RESULT target=2000 socket_fd=2000 timeout_ms=1200 listener=fullbacklog fillers=devnull connect=-1(Operation now in progress) wait_ret=0 wait_errno=0(Success) elapsed_ms=1200.6 so_error=0 connected=no rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 10 1200 accepting devnull] exit=0
+RESULT target=10 socket_fd=10 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 1023 1200 accepting devnull] exit=0
+RESULT target=1023 socket_fd=1023 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 1030 1200 accepting devnull] exit=0
+RESULT target=1030 socket_fd=1030 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 1100 1200 accepting devnull] exit=0
+RESULT target=1100 socket_fd=1100 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 1160 1200 accepting devnull] exit=0
+RESULT target=1160 socket_fd=1160 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 1230 1200 accepting devnull] exit=0
+RESULT target=1230 socket_fd=1230 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 1370 1200 accepting devnull] exit=0
+RESULT target=1370 socket_fd=1370 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 2000 1200 accepting devnull] exit=0
+RESULT target=2000 socket_fd=2000 timeout_ms=1200 listener=accepting fillers=devnull connect=-1(Operation now in progress) wait_ret=1 wait_errno=0(Success) elapsed_ms=0.0 so_error=0 connected=yes rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 10 1200 fullbacklog devnull] exit=0
+RESULT target=10 socket_fd=10 timeout_ms=1200 listener=fullbacklog fillers=devnull connect=-1(Operation now in progress) wait_ret=0 wait_errno=0(Success) elapsed_ms=1201.3 so_error=0 connected=no rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 1100 1200 fullbacklog devnull] exit=0
+RESULT target=1100 socket_fd=1100 timeout_ms=1200 listener=fullbacklog fillers=devnull connect=-1(Operation now in progress) wait_ret=0 wait_errno=0(Success) elapsed_ms=1201.3 so_error=0 connected=no rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+[h_clang_cmake 2000 1200 fullbacklog devnull] exit=0
+RESULT target=2000 socket_fd=2000 timeout_ms=1200 listener=fullbacklog fillers=devnull connect=-1(Operation now in progress) wait_ret=0 wait_errno=0(Success) elapsed_ms=1201.2 so_error=0 connected=no rbx_after=0x1111111111111111(intact) rbp_after=0x2222222222222222(intact)
+
+## part 1b: Rust lane, release
+[factory 0 1200 accepting devnull] exit=0
+RESULT mode=factory socket_fd=4 error=None has_connection=true elapsed_ms=0 fd_after=socket:[201380598] peer_connected=true listener_accepted_new=true
+[factory 10 1200 accepting devnull] exit=0
+RESULT mode=factory socket_fd=10 error=None has_connection=true elapsed_ms=0 fd_after=socket:[201392587] peer_connected=true listener_accepted_new=true
+[factory 1023 1200 accepting devnull] exit=0
+RESULT mode=factory socket_fd=1023 error=None has_connection=true elapsed_ms=0 fd_after=socket:[201380605] peer_connected=true listener_accepted_new=true
+[factory 1030 1200 accepting devnull] exit=0
+RESULT mode=factory socket_fd=1030 error=None has_connection=true elapsed_ms=0 fd_after=socket:[200344465] peer_connected=true listener_accepted_new=true
+[factory 1100 1200 accepting devnull] exit=0
+RESULT mode=factory socket_fd=1100 error=None has_connection=true elapsed_ms=0 fd_after=socket:[201366302] peer_connected=true listener_accepted_new=true
+[factory 1160 1200 accepting devnull] exit=0
+RESULT mode=factory socket_fd=1160 error=None has_connection=true elapsed_ms=0 fd_after=socket:[201382432] peer_connected=true listener_accepted_new=true
+[factory 1230 1200 accepting devnull] exit=0
+RESULT mode=factory socket_fd=1230 error=None has_connection=true elapsed_ms=0 fd_after=socket:[201389424] peer_connected=true listener_accepted_new=true
+[factory 1370 1200 accepting devnull] exit=0
+RESULT mode=factory socket_fd=1370 error=None has_connection=true elapsed_ms=0 fd_after=socket:[201406524] peer_connected=true listener_accepted_new=true
+[factory 2000 1200 accepting devnull] exit=0
+RESULT mode=factory socket_fd=2000 error=None has_connection=true elapsed_ms=0 fd_after=socket:[201370594] peer_connected=true listener_accepted_new=true
+[factory 0 1200 fullbacklog devnull] exit=0
+RESULT mode=factory socket_fd=5 error=Timeout has_connection=false elapsed_ms=1201 fd_after=anon_inode:[eventpoll] peer_connected=false listener_accepted_new=true
+[factory 0 1200 fullbacklog piperd] exit=0
+RESULT mode=factory socket_fd=5 error=Timeout has_connection=false elapsed_ms=1201 fd_after=<No such file or directory (os error 2)> peer_connected=false listener_accepted_new=true
+[factory 1100 1200 fullbacklog devnull] exit=0
+RESULT mode=factory socket_fd=1100 error=Timeout has_connection=false elapsed_ms=1201 fd_after=<No such file or directory (os error 2)> peer_connected=false listener_accepted_new=true
+[factory 1100 1200 fullbacklog piperd] exit=0
+RESULT mode=factory socket_fd=1100 error=Timeout has_connection=false elapsed_ms=1201 fd_after=<No such file or directory (os error 2)> peer_connected=false listener_accepted_new=true
+[factory 2000 1200 fullbacklog devnull] exit=0
+RESULT mode=factory socket_fd=2000 error=Timeout has_connection=false elapsed_ms=1201 fd_after=<No such file or directory (os error 2)> peer_connected=false listener_accepted_new=true
+[factory 2000 1200 fullbacklog piperd] exit=0
+RESULT mode=factory socket_fd=2000 error=Timeout has_connection=false elapsed_ms=1201 fd_after=<No such file or directory (os error 2)> peer_connected=false listener_accepted_new=true
+[client 0] exit=0
+RESULT mode=client connect_rc=0 elapsed_ms=0 fd_after=socket:[201384174] peer_connected=true
+RPC ready error_code=0 reply=42
+[client 1023] exit=0
+RESULT mode=client connect_rc=0 elapsed_ms=0 fd_after=socket:[201358820] peer_connected=true
+RPC ready error_code=0 reply=42
+[client 1100] exit=0
+RESULT mode=client connect_rc=0 elapsed_ms=0 fd_after=socket:[201378169] peer_connected=true
+RPC ready error_code=0 reply=42
+[client 1230] exit=0
+RESULT mode=client connect_rc=0 elapsed_ms=0 fd_after=socket:[201358827] peer_connected=true
+RPC ready error_code=0 reply=42
+[client 2000] exit=0
+RESULT mode=client connect_rc=0 elapsed_ms=0 fd_after=socket:[201342877] peer_connected=true
+RPC ready error_code=0 reply=42
+
+## part 1c: C++ lane, test_native_policy with its descriptors pushed up
+[native_policy N=0] exit=0
+native policy checks passed
+[native_policy N=1030] exit=0
+native policy checks passed
+[native_policy N=1100] exit=0
+native policy checks passed
+[native_policy N=1160] exit=0
+native policy checks passed
+[native_policy N=1230] exit=0
+native policy checks passed
+[native_policy N=1300] exit=0
+native policy checks passed
+[native_policy N=1370] exit=0
+native policy checks passed
+
+## part 2: K12, a signal during the connect wait
+[eintr nosignal 2000] exit=0
+RESULT mode=eintr signal=false timeout_ms=2000 error=Timeout has_connection=false elapsed_ms=2002 (Timeout would be Timeout)
+[eintr signal 2000] exit=0
+SIGNAL sent SIGUSR1 to connecting thread at ~200 ms, pthread_kill rc=0
+RESULT mode=eintr signal=true timeout_ms=2000 error=Internal has_connection=false elapsed_ms=200 (Timeout would be Timeout)

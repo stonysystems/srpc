@@ -1,0 +1,306 @@
+# server-lifecycle: ./run.sh (6 lifecycle modes, 7 churn runs; release build)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+=== double-graceful
+[t=      1.2 ms]   server: ECHO handler dispatched arg=1 (svc tag 1)
+[t=      2.2 ms] client ECHO -> reply err=0 value=1001
+I [<unknown>:0] 2026-11-29 19:51:42.572 | Server::drain: transitioning to DRAINING, pending=0
+I [<unknown>:0] 2026-11-29 19:51:42.572 | Server::drain: completed, all requests drained
+I [<unknown>:0] 2026-11-29 19:51:42.572 | Server::graceful_shutdown: transitioning to CLOSING, executing hooks
+[t=      2.3 ms] HOOK 0 run #1
+[t=      2.3 ms] HOOK 1 run #1
+[t=      2.3 ms] graceful_shutdown(0) call #1 returned; phase=STOPPED hook run counts=[1, 1]
+I [<unknown>:0] 2026-11-29 19:51:42.572 | Server::graceful_shutdown: transitioning to CLOSING, executing hooks
+[t=      2.3 ms] HOOK 0 run #2
+[t=      2.3 ms] HOOK 1 run #2
+[t=      2.3 ms] graceful_shutdown(0) call #2 returned; phase=STOPPED hook run counts=[2, 2]
+I [<unknown>:0] 2026-11-29 19:51:42.572 | Server::graceful_shutdown: transitioning to CLOSING, executing hooks
+[t=      2.3 ms] HOOK 0 run #3
+[t=      2.3 ms] HOOK 1 run #3
+[t=      2.3 ms] graceful_shutdown(0) call #3 returned; phase=STOPPED hook run counts=[3, 3]
+[t=      2.3 ms] after drop(Server): hook run counts=[3, 3] (Drop runs no hooks)
+[t=      3.0 ms] done
+exit=0
+=== drain-dispatch
+[t=      1.3 ms] client A connected to port 43613
+[t=      1.3 ms] client A: SLOW request sent
+[t=      1.3 ms]   server: SLOW handler ENTER (svc tag 1), will sleep 1500 ms
+[t=      2.6 ms] client A: ECHO #1 sent
+[t=      2.7 ms]   server: ECHO handler dispatched arg=1 (svc tag 1)
+[t=      3.7 ms] client A: ECHO #1 -> reply err=0 value=1001
+[t=     83.8 ms] client A: ECHO #2 sent
+[t=     84.0 ms]   server: ECHO handler dispatched arg=2 (svc tag 1)
+[t=     84.9 ms] client A: ECHO #2 -> reply err=0 value=2001
+[t=    102.6 ms] main: graceful_shutdown(300) BEGIN  phase=RUNNING pending=1
+I [<unknown>:0] 2026-11-29 19:51:42.681 | Server::drain: transitioning to DRAINING, pending=1
+[t=    165.1 ms] client A: ECHO #3 sent
+[t=    165.3 ms]   server: ECHO handler dispatched arg=3 (svc tag 1)
+[t=    166.2 ms] client A: ECHO #3 -> reply err=0 value=3001
+[t=    246.3 ms] client A: ECHO #4 sent
+[t=    246.4 ms]   server: ECHO handler dispatched arg=4 (svc tag 1)
+[t=    247.4 ms] client A: ECHO #4 -> reply err=0 value=4001
+[t=    327.6 ms] client A: ECHO #5 sent
+[t=    327.8 ms]   server: ECHO handler dispatched arg=5 (svc tag 1)
+[t=    328.7 ms] client A: ECHO #5 -> reply err=0 value=5001
+W [<unknown>:0] 2026-11-29 19:51:42.981 | Server::drain: timeout after 300 ms, pending=1
+I [<unknown>:0] 2026-11-29 19:51:42.981 | Server::graceful_shutdown: transitioning to CLOSING, executing hooks
+[t=    402.9 ms] HOOK 0 runs; SLOW handler still in flight = true
+[t=    402.9 ms] HOOK 1 runs; SLOW handler still in flight = true
+[t=    402.9 ms] main: graceful_shutdown(300) RETURNED phase=STOPPED pending=1 slow_in_flight=true
+[t=    403.1 ms]   server: ECHO handler dispatched arg=1000 (svc tag 1)
+[t=    404.0 ms] main: after graceful_shutdown, client A ECHO 1000 -> reply err=0 value=1000001
+[t=    404.1 ms]   server: FAST_ECHO handler dispatched arg=1001 (svc tag 1)
+[t=    405.2 ms] main: after graceful_shutdown, client A FAST_ECHO 1001 -> reply err=0 value=1001001
+[t=    405.2 ms] main: control, new connection after graceful_shutdown: raw TCP connect FAILED: ConnectionRefused (Connection refused (os error 111))
+[t=    405.8 ms] main: control, new srpc Client B connect() -> 111
+[t=    408.9 ms] client A: ECHO #6 sent
+[t=    409.1 ms]   server: ECHO handler dispatched arg=6 (svc tag 1)
+[t=    410.1 ms] client A: ECHO #6 -> reply err=0 value=6001
+[t=    490.2 ms] client A: ECHO #7 sent
+[t=    490.3 ms]   server: ECHO handler dispatched arg=7 (svc tag 1)
+[t=    491.3 ms] client A: ECHO #7 -> reply err=0 value=7001
+[t=    571.4 ms] client A: ECHO #8 sent
+[t=    571.5 ms]   server: ECHO handler dispatched arg=8 (svc tag 1)
+[t=    572.6 ms] client A: ECHO #8 -> reply err=0 value=8001
+[t=    652.6 ms] client A: ECHO #9 sent
+[t=    652.7 ms]   server: ECHO handler dispatched arg=9 (svc tag 1)
+[t=    653.8 ms] client A: ECHO #9 -> reply err=0 value=9001
+[t=    733.9 ms] client A: ECHO #10 sent
+[t=    734.0 ms]   server: ECHO handler dispatched arg=10 (svc tag 1)
+[t=    735.0 ms] client A: ECHO #10 -> reply err=0 value=10001
+[t=    815.2 ms] client A: ECHO #11 sent
+[t=    815.3 ms]   server: ECHO handler dispatched arg=11 (svc tag 1)
+[t=    816.3 ms] client A: ECHO #11 -> reply err=0 value=11001
+[t=    896.4 ms] client A: ECHO #12 sent
+[t=    896.6 ms]   server: ECHO handler dispatched arg=12 (svc tag 1)
+[t=    897.6 ms] client A: ECHO #12 -> reply err=0 value=12001
+[t=    977.7 ms] client A: ECHO #13 sent
+[t=    977.8 ms]   server: ECHO handler dispatched arg=13 (svc tag 1)
+[t=    978.8 ms] client A: ECHO #13 -> reply err=0 value=13001
+[t=   1059.0 ms] client A: ECHO #14 sent
+[t=   1059.1 ms]   server: ECHO handler dispatched arg=14 (svc tag 1)
+[t=   1060.1 ms] client A: ECHO #14 -> reply err=0 value=14001
+[t=   1140.2 ms] client A: ECHO #15 sent
+[t=   1140.4 ms]   server: ECHO handler dispatched arg=15 (svc tag 1)
+[t=   1141.4 ms] client A: ECHO #15 -> reply err=0 value=15001
+[t=   1221.5 ms] client A: ECHO #16 sent
+[t=   1221.7 ms]   server: ECHO handler dispatched arg=16 (svc tag 1)
+[t=   1222.6 ms] client A: ECHO #16 -> reply err=0 value=16001
+[t=   1302.7 ms] client A: ECHO #17 sent
+[t=   1302.8 ms]   server: ECHO handler dispatched arg=17 (svc tag 1)
+[t=   1303.9 ms] client A: ECHO #17 -> reply err=0 value=17001
+[t=   1384.0 ms] client A: ECHO #18 sent
+[t=   1384.1 ms]   server: ECHO handler dispatched arg=18 (svc tag 1)
+[t=   1385.1 ms] client A: ECHO #18 -> reply err=0 value=18001
+[t=   1465.3 ms] client A: ECHO #19 sent
+[t=   1465.4 ms]   server: ECHO handler dispatched arg=19 (svc tag 1)
+[t=   1466.4 ms] client A: ECHO #19 -> reply err=0 value=19001
+[t=   1501.7 ms]   server: SLOW handler EXIT (svc tag 1)
+[t=   1502.8 ms] main: SLOW future -> reply err=0 value=7001
+[t=   1546.7 ms] main: phase=STOPPED pending=0 drain(0)=true
+[t=   1547.3 ms] done
+exit=0
+=== second-drain
+
+[t=      1.2 ms]   server: SLOW handler ENTER (svc tag 1), will sleep 800 ms
+[t=      2.2 ms] stop_accepting(); phase=STOP_ACCEPTING pending=1
+I [<unknown>:0] 2026-11-29 19:51:44.133 | Server::drain: transitioning to DRAINING, pending=1
+W [<unknown>:0] 2026-11-29 19:51:44.334 | Server::drain: timeout after 200 ms, pending=1
+[t=    203.3 ms] first drain(200) -> false after 201.1 ms; phase=DRAINING pending=1 slow_in_flight=true
+[t=    203.3 ms] second drain(2000) -> false after 0.0 ms; phase=DRAINING pending=1 slow_in_flight=true
+I [<unknown>:0] 2026-11-29 19:51:44.334 | Server::graceful_shutdown: transitioning to CLOSING, executing hooks
+[t=    203.3 ms] HOOK runs; SLOW handler still in flight = true
+[t=    203.4 ms] graceful_shutdown(2000) after the timed-out explicit drain returned after 0.0 ms; phase=STOPPED pending=1 slow_in_flight=true
+[t=    801.5 ms]   server: SLOW handler EXIT (svc tag 1)
+[t=    802.3 ms] SLOW future -> reply err=0 value=1001; pending=0
+[t=    802.4 ms] third drain(0) -> true after 0.0 ms
+[t=    803.0 ms]   server: SLOW handler ENTER (svc tag 2), will sleep 800 ms
+I [<unknown>:0] 2026-11-29 19:51:44.934 | Server::drain: transitioning to DRAINING, pending=1
+[t=   1603.5 ms]   server: SLOW handler EXIT (svc tag 2)
+I [<unknown>:0] 2026-11-29 19:51:45.734 | Server::drain: completed, all requests drained
+[t=   1603.6 ms] CONTROL first drain(2000) on a fresh server -> true after 799.6 ms; pending=0
+[t=   1604.7 ms] CONTROL SLOW future -> reply err=0 value=2002
+[t=   1605.4 ms] done
+exit=0
+=== drain-before-stop
+[t=      0.4 ms] server started on port 38163, phase=RUNNING
+I [<unknown>:0] 2026-11-29 19:51:45.741 | Server::drain: transitioning to DRAINING, pending=0
+I [<unknown>:0] 2026-11-29 19:51:45.741 | Server::drain: completed, all requests drained
+[t=      0.5 ms] drain(0) -> true  phase=DRAINING
+[t=      0.6 ms] after drain: raw TCP connect OK (something is listening)
+[t=      1.4 ms]   server: ECHO handler dispatched arg=1 (svc tag 1)
+[t=      2.5 ms] after drain(): new srpc Client connect() -> 0, ECHO 1 -> reply err=0 value=1001
+[t=      2.5 ms] stop_accepting() called; phase=DRAINING
+[t=      2.6 ms] after stop_accepting: raw TCP connect OK (something is listening)
+[t=      3.1 ms]   server: ECHO handler dispatched arg=2 (svc tag 1)
+[t=      4.1 ms] after stop_accepting(): new srpc Client connect() -> 0, ECHO 2 -> reply err=0 value=2001
+I [<unknown>:0] 2026-11-29 19:51:45.745 | Server::graceful_shutdown: transitioning to CLOSING, executing hooks
+[t=      4.2 ms] graceful_shutdown(0) returned; phase=STOPPED
+[t=      4.2 ms] after graceful_shutdown: raw TCP connect OK (something is listening)
+[t=      4.6 ms]   server: ECHO handler dispatched arg=3 (svc tag 1)
+[t=      5.7 ms] after graceful_shutdown(): new srpc Client connect() -> 0, ECHO 3 -> reply err=0 value=3001
+[t=      5.8 ms] CONTROL server2 on port 46779
+[t=      6.2 ms]   server: ECHO handler dispatched arg=4 (svc tag 2)
+[t=      7.3 ms] CONTROL before stop_accepting(): new srpc Client connect() -> 0, ECHO 4 -> reply err=0 value=4002
+[t=      7.3 ms] CONTROL stop_accepting() first; phase=STOP_ACCEPTING
+[t=     57.4 ms] CONTROL after stop_accepting: raw TCP connect FAILED: ConnectionRefused (Connection refused (os error 111))
+[t=     57.6 ms] CONTROL after stop_accepting(): new srpc Client connect() -> 111 (refused)
+[t=     58.1 ms] done
+exit=0
+=== second-start-ephemeral
+[t=      0.5 ms] first start(127.0.0.1:0) -> 0, bound port P1=45563, addr()=127.0.0.1:0
+[t=      0.5 ms] registered service B after start; service_count()=1
+[t=      0.6 ms] second start(127.0.0.1:0) -> 0, get_bound_port() now P2=44841, addr()=127.0.0.1:0, service_count()=1
+[t=      0.8 ms] [after 2nd start] P1=45563: raw TCP connect OK (something is listening); test bind() of that port FAILS: AddrInUse
+[t=      1.3 ms]   server: ECHO_A handler dispatched arg=10 (svc tag 1)
+W [<unknown>:0] 2026-11-29 19:51:45.806 | srpc::ServerConnection: no handler for rpc_id = 14745776 (channel-mode dispatch)
+[t=      3.5 ms] [after 2nd start] P1: connect() -> 0; ECHO_A -> reply err=0 value=10001; ECHO_B -> reply err=2
+[t=      3.6 ms] [after 2nd start] P2=44841: raw TCP connect OK (something is listening); test bind() of that port FAILS: AddrInUse
+W [<unknown>:0] 2026-11-29 19:51:45.808 | srpc::ServerConnection: no handler for rpc_id = 14745760 (channel-mode dispatch)
+[t=      5.1 ms]   server: ECHO_B handler dispatched arg=20 (svc tag 2)
+[t=      6.2 ms] [after 2nd start] P2: connect() -> 0; ECHO_A -> reply err=2; ECHO_B -> reply err=0 value=20002
+[t=      6.3 ms] stop_accepting(); phase=STOP_ACCEPTING
+[t=     56.5 ms] [after stop_accepting] P1=45563: raw TCP connect OK (something is listening); test bind() of that port FAILS: AddrInUse
+[t=     56.9 ms]   server: ECHO_A handler dispatched arg=10 (svc tag 1)
+[t=     59.1 ms] [after stop_accepting] P1: connect() -> 0; ECHO_A -> reply err=0 value=10001; ECHO_B -> reply err=2
+[t=     59.2 ms] [after stop_accepting] P2=44841: raw TCP connect FAILED: ConnectionRefused (Connection refused (os error 111)); test bind() of that port SUCCEEDS (no listener holds it)
+[t=     59.6 ms] [after stop_accepting] P2: new srpc Client connect() -> 111
+I [<unknown>:0] 2026-11-29 19:51:45.863 | Server::drain: transitioning to DRAINING, pending=0
+I [<unknown>:0] 2026-11-29 19:51:45.863 | Server::drain: completed, all requests drained
+I [<unknown>:0] 2026-11-29 19:51:45.863 | Server::graceful_shutdown: transitioning to CLOSING, executing hooks
+[t=     59.6 ms] graceful_shutdown(0); phase=STOPPED
+[t=     59.7 ms] [after graceful_shutdown] P1=45563: raw TCP connect OK (something is listening); test bind() of that port FAILS: AddrInUse
+[t=     59.9 ms]   server: ECHO_A handler dispatched arg=10 (svc tag 1)
+[t=     62.1 ms] [after graceful_shutdown] P1: connect() -> 0; ECHO_A -> reply err=0 value=10001; ECHO_B -> reply err=2
+[t=     62.2 ms] [after graceful_shutdown] P2=44841: raw TCP connect FAILED: ConnectionRefused (Connection refused (os error 111)); test bind() of that port SUCCEEDS (no listener holds it)
+[t=     62.6 ms] [after graceful_shutdown] P2: new srpc Client connect() -> 111
+[t=     62.6 ms] drop(Server)
+[t=    262.9 ms] [after drop(Server)] P1=45563: raw TCP connect OK (something is listening); test bind() of that port FAILS: AddrInUse
+[t=    263.0 ms] [after drop(Server)] P2=44841: raw TCP connect FAILED: ConnectionRefused (Connection refused (os error 111)); test bind() of that port SUCCEEDS (no listener holds it)
+[t=    264.4 ms] [after drop(Server)] P1: srpc connect() -> 0; ECHO_A -> reply err=107
+[t=    264.7 ms] server PollThread::shutdown()
+[t=    465.0 ms] [after PollThread shutdown] P1=45563: raw TCP connect FAILED: ConnectionRefused (Connection refused (os error 111)); test bind() of that port SUCCEEDS (no listener holds it)
+[t=    465.1 ms] [after PollThread shutdown] P2=44841: raw TCP connect FAILED: ConnectionRefused (Connection refused (os error 111)); test bind() of that port SUCCEEDS (no listener holds it)
+[t=    465.4 ms] done
+exit=0
+=== second-start-same-addr
+[t=      0.6 ms] first start(127.0.0.1:35123) -> 0, get_bound_port()=35123, addr()=127.0.0.1:35123
+E [<unknown>:0] 2026-11-29 19:51:46.275 | srpc::Server::start: channel listener failed to bind 127.0.0.1:35123: AddressInUse
+[t=      0.6 ms] second start(127.0.0.1:35123) -> -1; get_bound_port()=35123; service_count()=0
+
+thread 'main' (2716969) panicked at <repo>/src/../rpc/server.rs:981:33:
+called `Option::unwrap()` on a `None` value
+[t=      0.7 ms] server.addr() after failed second start -> PANIC: called `Option::unwrap()` on a `None` value
+
+thread 'main' (2716969) panicked at <repo>/src/../rpc/server.rs:1183:43:
+called `Option::unwrap()` on a `None` value
+[t=      0.7 ms] server.for_each_service() after failed second start -> PANIC: called `Option::unwrap()` on a `None` value
+[t=      0.9 ms] port 35123: raw TCP connect OK (something is listening); test bind() of that port FAILS: AddrInUse
+[t=      1.4 ms]   server: ECHO_A handler dispatched arg=10 (svc tag 1)
+W [<unknown>:0] 2026-11-29 19:51:46.277 | srpc::ServerConnection: no handler for rpc_id = 14745776 (channel-mode dispatch)
+[t=      3.6 ms] new client on port 35123: connect() -> 0; ECHO_A -> reply err=0 value=10001; ECHO_B -> reply err=2
+[t=      3.6 ms] stop_accepting(); phase=STOP_ACCEPTING
+[t=     53.8 ms] port 35123 after stop_accepting: raw TCP connect FAILED: ConnectionRefused (Connection refused (os error 111)); test bind() of that port SUCCEEDS (no listener holds it)
+[t=     53.8 ms] drop(Server)
+[t=    254.1 ms] port 35123 after drop(Server): raw TCP connect FAILED: ConnectionRefused (Connection refused (os error 111)); test bind() of that port SUCCEEDS (no listener holds it)
+[t=    254.8 ms] done
+exit=0
+=== churn empty 2000
+CHURN mode=empty N=2000 announced_payload=0 B sent_payload=0 B (frame header 4 B, native endian)
+CHURN baseline (server started, 0 conns)           live_heap=      0.0 MiB (+     0.0 MiB,         0 B/conn)  rss=     3.0 MiB (+     0.0 MiB,         0 B/conn)  fds=7
+CHURN after 500 connections opened+closed          live_heap=      0.3 MiB (+     0.2 MiB,       473 B/conn)  rss=     3.3 MiB (+     0.3 MiB,       705 B/conn)  fds=7
+CHURN after 1000 connections opened+closed         live_heap=      0.5 MiB (+     0.5 MiB,       473 B/conn)  rss=     3.6 MiB (+     0.7 MiB,       692 B/conn)  fds=7
+CHURN after 1500 connections opened+closed         live_heap=      0.7 MiB (+     0.7 MiB,       476 B/conn)  rss=     3.9 MiB (+     1.0 MiB,       691 B/conn)  fds=7
+CHURN after 2000 connections opened+closed         live_heap=      1.0 MiB (+     0.9 MiB,       473 B/conn)  rss=     4.3 MiB (+     1.3 MiB,       686 B/conn)  fds=7
+CHURN client loop took 11.1 s; final settle ok=true settle_failures=0 replies_seen=0
+CHURN all 2000 closed, settled                     live_heap=      1.0 MiB (+     0.9 MiB,       473 B/conn)  rss=     4.3 MiB (+     1.3 MiB,       686 B/conn)  fds=7
+CHURN 3 s later (server idle, still alive)         live_heap=      1.0 MiB (+     0.9 MiB,       473 B/conn)  rss=     4.3 MiB (+     1.3 MiB,       686 B/conn)  fds=7
+CHURN server phase=RUNNING pending=0
+CHURN after drop(Server), PollThread still running live_heap=      0.0 MiB (+     0.0 MiB,         0 B/conn)  rss=     3.1 MiB (+     0.1 MiB,        53 B/conn)  fds=6
+CHURN after PollThread::shutdown too               live_heap=      0.0 MiB (+    -0.0 MiB,       -25 B/conn)  rss=     3.0 MiB (+     0.1 MiB,        33 B/conn)  fds=4
+exit=0
+=== churn empty 4000
+CHURN mode=empty N=4000 announced_payload=0 B sent_payload=0 B (frame header 4 B, native endian)
+CHURN baseline (server started, 0 conns)           live_heap=      0.0 MiB (+     0.0 MiB,         0 B/conn)  rss=     3.0 MiB (+     0.0 MiB,         0 B/conn)  fds=7
+CHURN after 1000 connections opened+closed         live_heap=      0.5 MiB (+     0.5 MiB,       473 B/conn)  rss=     3.6 MiB (+     0.7 MiB,       692 B/conn)  fds=7
+CHURN after 2000 connections opened+closed         live_heap=      1.0 MiB (+     0.9 MiB,       473 B/conn)  rss=     4.3 MiB (+     1.3 MiB,       688 B/conn)  fds=7
+CHURN after 3000 connections opened+closed         live_heap=      1.4 MiB (+     1.4 MiB,       476 B/conn)  rss=     4.9 MiB (+     2.0 MiB,       687 B/conn)  fds=7
+CHURN after 4000 connections opened+closed         live_heap=      1.9 MiB (+     1.8 MiB,       473 B/conn)  rss=     5.6 MiB (+     2.6 MiB,       685 B/conn)  fds=7
+CHURN client loop took 21.3 s; final settle ok=true settle_failures=0 replies_seen=0
+CHURN all 4000 closed, settled                     live_heap=      1.9 MiB (+     1.8 MiB,       473 B/conn)  rss=     5.6 MiB (+     2.6 MiB,       685 B/conn)  fds=7
+CHURN 3 s later (server idle, still alive)         live_heap=      1.9 MiB (+     1.8 MiB,       473 B/conn)  rss=     5.6 MiB (+     2.6 MiB,       685 B/conn)  fds=7
+CHURN server phase=RUNNING pending=0
+CHURN after drop(Server), PollThread still running live_heap=      0.1 MiB (+     0.0 MiB,         0 B/conn)  rss=     3.1 MiB (+     0.1 MiB,        35 B/conn)  fds=6
+CHURN after PollThread::shutdown too               live_heap=      0.0 MiB (+    -0.0 MiB,       -12 B/conn)  rss=     3.0 MiB (+     0.1 MiB,        19 B/conn)  fds=4
+exit=0
+=== churn partial 2000 131072 122880
+CHURN mode=partial N=2000 announced_payload=131072 B sent_payload=122880 B (frame header 4 B, native endian)
+CHURN baseline (server started, 0 conns)           live_heap=      0.2 MiB (+     0.0 MiB,         0 B/conn)  rss=     3.1 MiB (+     0.0 MiB,         0 B/conn)  fds=7
+CHURN after 500 connections opened+closed          live_heap=     62.9 MiB (+    62.7 MiB,    131548 B/conn)  rss=    64.0 MiB (+    60.9 MiB,    127820 B/conn)  fds=7
+CHURN after 1000 connections opened+closed         live_heap=    125.6 MiB (+   125.5 MiB,    131546 B/conn)  rss=   124.9 MiB (+   121.8 MiB,    127742 B/conn)  fds=7
+CHURN after 1500 connections opened+closed         live_heap=    188.3 MiB (+   188.2 MiB,    131549 B/conn)  rss=   185.8 MiB (+   182.7 MiB,    127719 B/conn)  fds=7
+CHURN after 2000 connections opened+closed         live_heap=    251.1 MiB (+   250.9 MiB,    131545 B/conn)  rss=   246.6 MiB (+   243.6 MiB,    127701 B/conn)  fds=7
+CHURN client loop took 11.3 s; final settle ok=true settle_failures=0 replies_seen=0
+CHURN all 2000 closed, settled                     live_heap=    251.1 MiB (+   250.9 MiB,    131545 B/conn)  rss=   246.6 MiB (+   243.6 MiB,    127701 B/conn)  fds=7
+CHURN 3 s later (server idle, still alive)         live_heap=    251.1 MiB (+   250.9 MiB,    131545 B/conn)  rss=   246.6 MiB (+   243.6 MiB,    127701 B/conn)  fds=7
+CHURN server phase=RUNNING pending=0
+CHURN after drop(Server), PollThread still running live_heap=      0.2 MiB (+     0.0 MiB,         1 B/conn)  rss=     3.3 MiB (+     0.2 MiB,       127 B/conn)  fds=6
+CHURN after PollThread::shutdown too               live_heap=      0.1 MiB (+    -0.0 MiB,       -25 B/conn)  rss=     3.3 MiB (+     0.3 MiB,       141 B/conn)  fds=4
+exit=0
+=== churn partial 4000 131072 122880
+CHURN mode=partial N=4000 announced_payload=131072 B sent_payload=122880 B (frame header 4 B, native endian)
+CHURN baseline (server started, 0 conns)           live_heap=      0.2 MiB (+     0.0 MiB,         0 B/conn)  rss=     3.1 MiB (+     0.0 MiB,         0 B/conn)  fds=7
+CHURN after 1000 connections opened+closed         live_heap=    125.6 MiB (+   125.5 MiB,    131546 B/conn)  rss=   124.9 MiB (+   121.8 MiB,    127742 B/conn)  fds=7
+CHURN after 2000 connections opened+closed         live_heap=    251.1 MiB (+   250.9 MiB,    131545 B/conn)  rss=   246.7 MiB (+   243.6 MiB,    127701 B/conn)  fds=7
+CHURN after 3000 connections opened+closed         live_heap=    376.5 MiB (+   376.4 MiB,    131548 B/conn)  rss=   368.4 MiB (+   365.3 MiB,    127690 B/conn)  fds=7
+CHURN after 4000 connections opened+closed         live_heap=    502.0 MiB (+   501.8 MiB,    131545 B/conn)  rss=   490.2 MiB (+   487.1 MiB,    127679 B/conn)  fds=7
+CHURN client loop took 21.5 s; final settle ok=true settle_failures=0 replies_seen=0
+CHURN all 4000 closed, settled                     live_heap=    502.0 MiB (+   501.8 MiB,    131545 B/conn)  rss=   490.2 MiB (+   487.1 MiB,    127679 B/conn)  fds=7
+CHURN 3 s later (server idle, still alive)         live_heap=    502.0 MiB (+   501.8 MiB,    131545 B/conn)  rss=   490.2 MiB (+   487.1 MiB,    127679 B/conn)  fds=7
+CHURN server phase=RUNNING pending=0
+CHURN after drop(Server), PollThread still running live_heap=      0.2 MiB (+     0.0 MiB,         1 B/conn)  rss=     3.3 MiB (+     0.2 MiB,        62 B/conn)  fds=6
+CHURN after PollThread::shutdown too               live_heap=      0.1 MiB (+    -0.0 MiB,       -12 B/conn)  rss=     3.2 MiB (+     0.1 MiB,        33 B/conn)  fds=4
+exit=0
+=== churn partial 250 1048576 1024000
+CHURN mode=partial N=250 announced_payload=1048576 B sent_payload=1024000 B (frame header 4 B, native endian)
+CHURN baseline (server started, 0 conns)           live_heap=      1.0 MiB (+     0.0 MiB,         0 B/conn)  rss=     2.8 MiB (+     0.0 MiB,         0 B/conn)  fds=7
+CHURN after 62 connections opened+closed           live_heap=     63.1 MiB (+    62.0 MiB,   1049116 B/conn)  rss=    63.8 MiB (+    60.9 MiB,   1030210 B/conn)  fds=7
+CHURN after 124 connections opened+closed          live_heap=    125.1 MiB (+   124.1 MiB,   1049082 B/conn)  rss=   124.6 MiB (+   121.7 MiB,   1029483 B/conn)  fds=7
+CHURN after 186 connections opened+closed          live_heap=    187.1 MiB (+   186.1 MiB,   1049074 B/conn)  rss=   185.4 MiB (+   182.6 MiB,   1029285 B/conn)  fds=7
+CHURN after 248 connections opened+closed          live_heap=    249.1 MiB (+   248.1 MiB,   1049065 B/conn)  rss=   246.2 MiB (+   243.4 MiB,   1029170 B/conn)  fds=7
+CHURN client loop took 2.6 s; final settle ok=true settle_failures=0 replies_seen=0
+CHURN all 250 closed, settled                      live_heap=    251.1 MiB (+   250.1 MiB,   1049065 B/conn)  rss=   248.2 MiB (+   245.4 MiB,   1029161 B/conn)  fds=7
+CHURN 3 s later (server idle, still alive)         live_heap=    251.1 MiB (+   250.1 MiB,   1049065 B/conn)  rss=   248.2 MiB (+   245.4 MiB,   1029161 B/conn)  fds=7
+CHURN server phase=RUNNING pending=0
+CHURN after drop(Server), PollThread still running live_heap=      1.0 MiB (+     0.0 MiB,        13 B/conn)  rss=     3.0 MiB (+     0.2 MiB,       803 B/conn)  fds=6
+CHURN after PollThread::shutdown too               live_heap=      1.0 MiB (+    -0.0 MiB,      -200 B/conn)  rss=     3.1 MiB (+     0.2 MiB,       967 B/conn)  fds=4
+exit=0
+=== churn partial 500 1048576 1024000
+CHURN mode=partial N=500 announced_payload=1048576 B sent_payload=1024000 B (frame header 4 B, native endian)
+CHURN baseline (server started, 0 conns)           live_heap=      1.0 MiB (+     0.0 MiB,         0 B/conn)  rss=     3.0 MiB (+     0.0 MiB,         0 B/conn)  fds=7
+CHURN after 125 connections opened+closed          live_heap=    126.1 MiB (+   125.1 MiB,   1049082 B/conn)  rss=   125.7 MiB (+   122.7 MiB,   1029505 B/conn)  fds=7
+CHURN after 250 connections opened+closed          live_heap=    251.1 MiB (+   250.1 MiB,   1049065 B/conn)  rss=   248.4 MiB (+   245.4 MiB,   1029161 B/conn)  fds=7
+CHURN after 375 connections opened+closed          live_heap=    376.2 MiB (+   375.2 MiB,   1049062 B/conn)  rss=   371.0 MiB (+   368.0 MiB,   1029014 B/conn)  fds=7
+CHURN after 500 connections opened+closed          live_heap=    501.3 MiB (+   500.2 MiB,   1049057 B/conn)  rss=   493.7 MiB (+   490.7 MiB,   1028981 B/conn)  fds=7
+CHURN client loop took 3.9 s; final settle ok=true settle_failures=0 replies_seen=0
+CHURN all 500 closed, settled                      live_heap=    501.3 MiB (+   500.2 MiB,   1049057 B/conn)  rss=   493.7 MiB (+   490.7 MiB,   1028981 B/conn)  fds=7
+CHURN 3 s later (server idle, still alive)         live_heap=    501.3 MiB (+   500.2 MiB,   1049057 B/conn)  rss=   493.7 MiB (+   490.7 MiB,   1028981 B/conn)  fds=7
+CHURN server phase=RUNNING pending=0
+CHURN after drop(Server), PollThread still running live_heap=      1.0 MiB (+     0.0 MiB,         6 B/conn)  rss=     3.2 MiB (+     0.2 MiB,       459 B/conn)  fds=6
+CHURN after PollThread::shutdown too               live_heap=      1.0 MiB (+    -0.0 MiB,      -100 B/conn)  rss=     3.2 MiB (+     0.2 MiB,       442 B/conn)  fds=4
+exit=0
+=== churn complete 2000 122880 122880
+CHURN mode=complete N=2000 announced_payload=122880 B sent_payload=122880 B (frame header 4 B, native endian)
+CHURN baseline (server started, 0 conns)           live_heap=      0.2 MiB (+     0.0 MiB,         0 B/conn)  rss=     3.1 MiB (+     0.0 MiB,         0 B/conn)  fds=7
+CHURN after 500 connections opened+closed          live_heap=     64.2 MiB (+    64.0 MiB,    134321 B/conn)  rss=    64.1 MiB (+    61.0 MiB,    127967 B/conn)  fds=7
+CHURN after 1000 connections opened+closed         live_heap=    128.0 MiB (+   127.8 MiB,    134057 B/conn)  rss=   125.0 MiB (+   121.9 MiB,    127824 B/conn)  fds=7
+CHURN after 1500 connections opened+closed         live_heap=    192.4 MiB (+   192.2 MiB,    134366 B/conn)  rss=   185.9 MiB (+   182.8 MiB,    127784 B/conn)  fds=7
+CHURN after 2000 connections opened+closed         live_heap=    255.7 MiB (+   255.6 MiB,    133993 B/conn)  rss=   246.8 MiB (+   243.7 MiB,    127756 B/conn)  fds=7
+CHURN client loop took 11.6 s; final settle ok=true settle_failures=0 replies_seen=2000
+CHURN all 2000 closed, settled                     live_heap=    255.7 MiB (+   255.6 MiB,    133993 B/conn)  rss=   246.8 MiB (+   243.7 MiB,    127756 B/conn)  fds=7
+CHURN 3 s later (server idle, still alive)         live_heap=    255.7 MiB (+   255.6 MiB,    133993 B/conn)  rss=   246.8 MiB (+   243.7 MiB,    127756 B/conn)  fds=7
+CHURN server phase=RUNNING pending=0
+CHURN after drop(Server), PollThread still running live_heap=      0.2 MiB (+    -0.0 MiB,        -0 B/conn)  rss=     3.3 MiB (+     0.2 MiB,       104 B/conn)  fds=6
+CHURN after PollThread::shutdown too               live_heap=      0.1 MiB (+    -0.0 MiB,       -25 B/conn)  rss=     3.3 MiB (+     0.2 MiB,       104 B/conn)  fds=4
+exit=0

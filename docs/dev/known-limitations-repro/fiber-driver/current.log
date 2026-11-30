@@ -1,0 +1,150 @@
+# fiber-driver: ./run.sh all (27 scenarios, dev profile at opt-level 1)
+# tree: 2ed6a1e (the code under test; later commits changed only CLAUDE.md and docs), run 2026-11-29 on x86_64 Linux 7.0.14
+# trimmed: srpc debug-level log lines ("D [") removed
+
+=== rpc_sleep ===
+RESULT rpc handler mode=sleep_us(1) ready_within_3s=true elapsed=1.133939ms handler_stages=["handler started (in fiber)", "handler returned from sleep_us(1)"]
+RESULT reply error_code=0 value=41
+RESULT server poll thread: live fibers in TLS reactor registry = 1
+TEARDOWN begin
+TEARDOWN done
+EXIT rpc_sleep: code=Some(0) signal=None after 20.114494ms
+=== rpc_yield ===
+RESULT rpc handler mode=r#yield() ready_within_3s=false elapsed=3.000165114s handler_stages=["handler started (in fiber)"]
+RESULT server poll thread: live fibers in TLS reactor registry = 2
+TEARDOWN begin
+TEARDOWN done
+EXIT rpc_yield: code=Some(0) signal=None after 3.016358628s
+=== onetime_resubmit ===
+RESULT first submission: runs=1
+  [idle baseline, job ran once] poll thread over 2s: voluntary_ctxt_switches/s=9 nonvoluntary/s=0 cpu_us/s=372
+  [after resubmitting the same OneTimeJob] poll thread over 2s: voluntary_ctxt_switches/s=926 nonvoluntary/s=0 cpu_us/s=12490
+RESULT after resubmission and 2.2 s: runs=1 (claim: stays 1)
+  [after RemoveJob] poll thread over 2s: voluntary_ctxt_switches/s=10 nonvoluntary/s=0 cpu_us/s=353
+RESULT RemoveJob sent=true; runs=1
+RESULT wake rate (switches/s): idle=9 resubmitted=926 removed=10; cpu_us/s: idle=372 resubmitted=12490 removed=353
+RESULT control: a fresh OneTimeJob ran 1 time(s)
+RESULT two submissions of one Arc queued before its first run: runs=1
+  [after the double submission ran] poll thread over 1s: voluntary_ctxt_switches/s=10 nonvoluntary/s=0 cpu_us/s=347
+RESULT shutdown took 278.463µs
+EXIT onetime_resubmit: code=Some(0) signal=None after 8.120374183s
+=== runloop_control ===
+RESULT run_loop(true,true) nested_create_run=false: entered at 41.107µs, returned at 1.500054167s; fiber A (sleep 50ms, no create_run) finished at Some(50.02782ms); fiber B (sleep 1500ms then looping_=false) finished at Some(1.500051181s)
+EXIT runloop_control: code=Some(0) signal=None after 1.508279405s
+=== runloop_nested ===
+RESULT run_loop(true,true) nested_create_run=true: entered at 39.124µs, returned at 50.046355ms; fiber A (sleep 50ms then Fiber::create_run) finished at Some(50.045373ms); fiber B (sleep 1500ms then looping_=false) finished at None
+EXIT runloop_nested: code=Some(0) signal=None after 60.371175ms
+=== n_active ===
+  [start] n_active_fibers_=0 n_busy_fibers_=0 n_created_fibers_=0 n_idle_fibers_=0 n_active_fibers_2_=0 fibers_.len()=0
+  [after 5 create_run fibers that finish immediately] n_active_fibers_=-5 n_busy_fibers_=0 n_created_fibers_=1 n_idle_fibers_=1 n_active_fibers_2_=0 fibers_.len()=0
+  [after 1 create_run whose fiber yields (still parked)] n_active_fibers_=-6 n_busy_fibers_=1 n_created_fibers_=1 n_idle_fibers_=0 n_active_fibers_2_=0 fibers_.len()=1
+  [after continue_fiber finishes it] n_active_fibers_=-6 n_busy_fibers_=0 n_created_fibers_=1 n_idle_fibers_=1 n_active_fibers_2_=0 fibers_.len()=0
+  [after 1 create_run whose fiber sleeps 5ms and is resumed by run_loop (resumed=true)] n_active_fibers_=-7 n_busy_fibers_=0 n_created_fibers_=1 n_idle_fibers_=1 n_active_fibers_2_=0 fibers_.len()=0
+  [after 100 more immediate create_runs; no fiber is running or parked] n_active_fibers_=-107 n_busy_fibers_=0 n_created_fibers_=1 n_idle_fibers_=1 n_active_fibers_2_=0 fibers_.len()=0
+RESULT n_active_fibers_ with zero live fibers = -107 after 107 create_runs
+EXIT n_active: code=Some(0) signal=None after 20.143389ms
+=== tls_sleep_control ===
+  creating a fiber on the tls reactor (wait = sleep, sentinel = true)
+  create_run_fiber returned; status=PAUSED; done=false
+RESULT fiber on tls reactor waiting on sleep: resumed_within_2s=true, fiber status=RECYCLED, event status="INIT"
+EXIT tls_sleep_control: code=Some(0) signal=None after 20.134622ms
+=== disk_sleep_fresh ===
+  creating a fiber on the disk reactor (wait = sleep, sentinel = false)
+  stderr (19 lines, last 12):
+      ***  end stack trace  ***
+    
+    thread 'main' (2698192) panicked at <repo>/src/../base/debugging.rs:148:5:
+    verify failed at <repo>/src/../reactor/reactor.rs, line 173
+EXIT disk_sleep_fresh: code=Some(101) signal=None after 20.162804ms
+=== new_sleep_fresh ===
+  creating a fiber on the new reactor (wait = sleep, sentinel = false)
+  stderr (19 lines, last 12):
+      ***  end stack trace  ***
+    
+    thread 'main' (2698200) panicked at <repo>/src/../base/debugging.rs:148:5:
+    verify failed at <repo>/src/../reactor/reactor.rs, line 173
+EXIT new_sleep_fresh: code=Some(101) signal=None after 20.152686ms
+=== disk_sleep ===
+  creating a fiber on the disk reactor (wait = sleep, sentinel = true)
+  create_run_fiber returned; status=PAUSED; done=false
+RESULT fiber on disk reactor waiting on sleep: resumed_within_2s=false, fiber status=PAUSED, event status="INIT"
+RESULT after explicit target.continue_fiber: done=true status=RECYCLED
+EXIT disk_sleep: code=Some(0) signal=None after 2.010780072s
+=== disk_event ===
+  creating a fiber on the disk reactor (wait = event, sentinel = true)
+  create_run_fiber returned; status=PAUSED; done=false
+RESULT fiber on disk reactor waiting on event: resumed_within_2s=false, fiber status=PAUSED, event status="READY"
+RESULT after explicit target.continue_fiber: done=true status=RECYCLED
+EXIT disk_event: code=Some(0) signal=None after 2.010344328s
+=== new_sleep ===
+  creating a fiber on the new reactor (wait = sleep, sentinel = true)
+  create_run_fiber returned; status=PAUSED; done=false
+RESULT fiber on new reactor waiting on sleep: resumed_within_2s=false, fiber status=PAUSED, event status="INIT"
+RESULT after explicit target.continue_fiber: done=true status=RECYCLED
+EXIT new_sleep: code=Some(0) signal=None after 2.012584861s
+=== new_event ===
+  creating a fiber on the new reactor (wait = event, sentinel = true)
+  create_run_fiber returned; status=PAUSED; done=false
+RESULT fiber on new reactor waiting on event: resumed_within_2s=false, fiber status=PAUSED, event status="READY"
+RESULT after explicit target.continue_fiber: done=true status=RECYCLED
+EXIT new_event: code=Some(0) signal=None after 2.012477245s
+=== pt_tls_control ===
+RESULT PollThread job: fiber created on tls reactor sleeping 10ms -> Ok("resumed") within 2 s
+RESULT shutdown took 273.533µs
+EXIT pt_tls_control: code=Some(0) signal=None after 20.126367ms
+=== pt_disk ===
+RESULT PollThread job: fiber created on disk reactor sleeping 10ms -> Err(Timeout) within 2 s
+RESULT shutdown took 335.921µs
+EXIT pt_disk: code=Some(0) signal=None after 2.01266373s
+=== promise_set_control ===
+  waiter parked: result=None
+  promise.set_value(7)
+RESULT promise set (control): waiter resumed_within_2s=true result=Some(7) live fibers in registry=0
+EXIT promise_set_control: code=Some(0) signal=None after 20.124513ms
+=== promise_drop ===
+  waiter parked: result=None
+  promise dropped without set_value
+RESULT promise dropped unset: waiter resumed_within_2s=false result=None live fibers in registry=1
+EXIT promise_drop: code=Some(0) signal=None after 2.012102914s
+=== stack_finished_control ===
+  in thread before exit: live fibers=0 idle(pool)=32 fiber-stack mappings=32
+E [<unknown>:0] 2026-11-29 19:48:55.975 | [Reactor::~Reactor] cancelling 1 outstanding stackless task(s) and 0 already-admitted completion(s); their callbacks and captures are destroyed below, which is how waiters learn this failed rather than hanging
+RESULT kind=finished N=32: fiber-stack mappings baseline=0 peak-in-thread=32 after-join=0 (delta 0); VmSize delta after join = 0 KiB; Reactor dropped at thread exit (Forever task dropped)=true; teardown_tasks delta=1
+EXIT stack_finished_control: code=Some(0) signal=None after 120.724277ms
+=== stack_yield ===
+  in thread before exit: live fibers=32 idle(pool)=0 fiber-stack mappings=32
+E [<unknown>:0] 2026-11-29 19:48:56.096 | [Reactor::~Reactor] cancelling 1 outstanding stackless task(s) and 0 already-admitted completion(s); their callbacks and captures are destroyed below, which is how waiters learn this failed rather than hanging
+RESULT kind=yield N=32: fiber-stack mappings baseline=0 peak-in-thread=32 after-join=32 (delta 32); VmSize delta after join = 32896 KiB; Reactor dropped at thread exit (Forever task dropped)=true; teardown_tasks delta=1
+EXIT stack_yield: code=Some(0) signal=None after 120.772607ms
+=== stack_sleep ===
+  in thread before exit: live fibers=32 idle(pool)=0 fiber-stack mappings=32
+RESULT kind=sleep N=32: fiber-stack mappings baseline=0 peak-in-thread=32 after-join=32 (delta 32); VmSize delta after join = 32896 KiB; Reactor dropped at thread exit (Forever task dropped)=false; teardown_tasks delta=0
+EXIT stack_sleep: code=Some(0) signal=None after 120.782035ms
+=== stack_event ===
+  in thread before exit: live fibers=32 idle(pool)=0 fiber-stack mappings=32
+RESULT kind=event N=32: fiber-stack mappings baseline=0 peak-in-thread=32 after-join=32 (delta 32); VmSize delta after join = 32896 KiB; Reactor dropped at thread exit (Forever task dropped)=false; teardown_tasks delta=0
+EXIT stack_event: code=Some(0) signal=None after 120.784489ms
+=== shutdown_owner_control ===
+RESULT first shutdown made by the owner (control); owner's pt.shutdown() returned after 1.000354682s; join_handle_ still Some=false; worker tid 2701119 alive after it returned=false
+RESULT drop(last Arc<PollThread>) returned after 11.241µs; worker alive after drop=false
+RESULT worker alive 1.5 s later=false
+EXIT shutdown_owner_control: code=Some(0) signal=None after 2.51601837s
+=== shutdown_worker ===
+RESULT first shutdown made ON THE WORKER (from a job); owner's pt.shutdown() returned after 15.069µs; join_handle_ still Some=true; worker tid 2701158 alive after it returned=true
+RESULT drop(last Arc<PollThread>) returned after 14.006µs; worker alive after drop=true
+RESULT worker alive 1.5 s later=false
+EXIT shutdown_worker: code=Some(0) signal=None after 1.509913117s
+=== cancel_cb_thread_control ===
+RESULT stackless task (plain thread, then thread exit, future completes (control)): callback called=true capture dropped=true teardown_tasks delta=0
+EXIT cancel_cb_thread_control: code=Some(0) signal=None after 20.11168ms
+=== cancel_cb_thread ===
+E [<unknown>:0] 2026-11-29 19:49:00.456 | [Reactor::~Reactor] cancelling 1 outstanding stackless task(s) and 0 already-admitted completion(s); their callbacks and captures are destroyed below, which is how waiters learn this failed rather than hanging
+RESULT stackless task (plain thread, then thread exit, future never completes): callback called=false capture dropped=true teardown_tasks delta=1
+EXIT cancel_cb_thread: code=Some(0) signal=None after 20.107361ms
+=== cancel_cb_pt_control ===
+RESULT stackless task (PollThread, then shutdown, future completes (control)): callback called=true capture dropped=true teardown_tasks delta=0
+EXIT cancel_cb_pt_control: code=Some(0) signal=None after 120.862727ms
+=== cancel_cb_pt ===
+E [<unknown>:0] 2026-11-29 19:49:00.699 | [PollThread] cancelling an outstanding stackless task at shutdown; its callback and captures are destroyed now, so waiters are released with an error instead of blocking forever
+RESULT stackless task (PollThread, then shutdown, future never completes): callback called=false capture dropped=true teardown_tasks delta=1
+EXIT cancel_cb_pt: code=Some(0) signal=None after 120.701835ms
