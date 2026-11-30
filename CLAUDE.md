@@ -413,6 +413,12 @@ run time. Clang's `-Wreturn-stack-address` flagged it, but `-w` silenced the war
 parity-test and crate-graph compiles now pass `-Werror=return-stack-address`; SRPC's do not. When a
 generated module misbehaves at run time, recompile it without `-w` before suspecting the canonical Rust.
 
+**A guard in an `if let`, `match` or `while let` head is released early in generated C++.** Rust holds a
+scrutinee's temporaries (`lock()`, `borrow()`, `borrow_mut()`) through the arms; the emitted C++ destroys them
+before the arm runs ([K162](docs/srpc-book.md#k162)). Bind the guard to a named local first, as the canonical
+sources do today. Assigning a container from inside itself (`v = x.kids` inside `for x in v`) is a
+use-after-free in the vendored containers ([K161](docs/srpc-book.md#k161)). Both compile and pass `cargo test`.
+
 **Verus specs in canonical modules use `#[cfg(verus)]`, never `verus_only`.** The pinned transpiler
 special-cases that exact ident (it is always false there, like Lion's `verus_keep_ghost` cfgs); renaming
 it breaks the whole-crate transpile. `verify/.cargo/config.toml` forces `--cfg verus` locally because
@@ -444,10 +450,10 @@ build-dependent, so they go behind the plain-C seam (`srpc_reactor_gettid`, `srp
 The Verus coupling must still hold: a transpiler that vendors a different Verus fails the extraction check.
 The commit gate does not exercise the vendored runtime's memory behaviour, so run
 `scripts/run_sanitizer_battery.sh address` and `thread` before accepting a bump. The `9fb12c15` bump shipped
-an `Rc` leak the gate could not see: `~Weak` in `third-party/rusty-cpp/transpiled/rc_port/rc_port.cppm`
-never frees its `RcInner`.
-It is still present at that pin, and `a67fc58`'s message records 19 of 35 address-battery suites failing on
-its LeakSanitizer reports, so a red address battery at this pin is not by itself your change.
+an `Rc` leak the gate could not see (`~Weak` in the vendored `rc_port` never freed its `RcInner`, and 19 of
+35 address-battery suites failed); only the next bump, `242c964`, fixed it ([K131](docs/srpc-book.md#k131)).
+The address battery passes at the current pin but for an intermittent leak of a client's channel proxy in
+`test_runtime_parity` or `srpc_runtime_parity` ([K54](docs/srpc-book.md#k54)); treat any other report as yours.
 
 **Bumping the Lion pin** gets its own commit (`build: bump lion <old> -> <new>`) and is more than the
 `rev`:

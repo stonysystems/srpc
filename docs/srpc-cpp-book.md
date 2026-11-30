@@ -2525,7 +2525,7 @@ result notes in the [Lion runtime plan](dev/lion-runtime-plan.md) and the
 | --- | --- |
 | `rusty::Box<T>` | Unique ownership, including a service passed to `reg_service_typed` and an owned request |
 | `rusty::Arc<T>` | Shared ownership; the contained type still determines which operations may cross threads |
-| `rusty::Rc<T>` | Shared ownership on one thread, used by reactors, fibers, the poll driver and its registrations, and TCP transports; dropping the last `Rc` destroys the value, but the allocation is never freed, not even when the last `Weak` goes ([K131](srpc-book.md#k131)) |
+| `rusty::Rc<T>` | Shared ownership on one thread, used by reactors, fibers, the poll driver and its registrations, and TCP transports; dropping the last `Rc` destroys the value, and the allocation is freed once no `Weak` is left either |
 | `rusty::sync::Weak<T>` / `rusty::rc::Weak<T>` | Non-owning references that may expire, paired with `rusty::Arc` and `rusty::Rc` respectively; there is no plain `rusty::Weak`. `WeakServerConnection` is `rusty::sync::Weak<ServerConnection>`, and its `upgrade()` returns `rusty::Option<rusty::Arc<ServerConnection>>` |
 | `rusty::Option<T>` | Optional values such as a client's current connection |
 | `rusty::Result<T, E>` | Results that require a success or failure decision |
@@ -4147,7 +4147,8 @@ on its first poll. Lion itself cost nothing measurable except about 2.5% in
 `defer` mode.
 
 No rpcbench run on a tree after `22d8e7f` is recorded. The transpiler pin
-bump in `5924d1d` changes the generated C++ of SRPC's and Lion's providers.
+bumps in `5924d1d` and `242c964` change the generated C++ of SRPC's and Lion's
+providers.
 The poll-thread driver also differs from the one in both recorded trees: each
 turn runs one `run_loop` pass and, when that pass found work, yields to Lion
 and wakes itself for another turn, and a handler fiber that the server's
