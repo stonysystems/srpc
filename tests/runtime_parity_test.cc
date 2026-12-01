@@ -109,22 +109,35 @@ void run_fixture() {
             "foreign wake did not complete on owner");
 
     auto poll = PollThread::create();
-    auto server = Server::new_(rusty::Some(poll.clone()));
-    server.reg_service_typed(rusty::make_box<Echo>());
-    require(server.start(reinterpret_cast<const int8_t*>("127.0.0.1:0")) == 0, "bind failed");
-    const auto address = "127.0.0.1:" + std::to_string(server.get_bound_port());
-    auto client = Client::create(poll.clone());
-    require(client->connect(reinterpret_cast<const int8_t*>(address.c_str()), true) == 0,
-            "connect failed");
-    auto success = client->request(RPC_ID, FutureAttr{}, [](BinaryWriteArchive& out) {
-        Serialize_::serialize(int64_t{21}, out);
-    }).unwrap();
-    const auto success_error = success->get_error_code();
+    // Tear down as tests/runtime_parity_rust.rs does: drop the RPC objects,
+    // then join the poll thread. Client::close only posts a close job to the
+    // poll thread, which runs it on a fiber, and the server's destructor posts
+    // its listener's close the same way. shutdown() from this thread waits for
+    // the poll thread to exit, so no close job is still running when main
+    // returns and the process exits.
     int64_t reply = 0;
-    deserialize_from(success->get_reply(), reply);
-    auto failure = client->request(RPC_ID + 1, FutureAttr{}, [](BinaryWriteArchive&) {}).unwrap();
-    const auto failure_error = failure->get_error_code();
-    client->close();
+    int32_t success_error = -1;
+    int32_t failure_error = -1;
+    {
+        auto server = Server::new_(rusty::Some(poll.clone()));
+        server.reg_service_typed(rusty::make_box<Echo>());
+        require(server.start(reinterpret_cast<const int8_t*>("127.0.0.1:0")) == 0,
+                "bind failed");
+        const auto address = "127.0.0.1:" + std::to_string(server.get_bound_port());
+        auto client = Client::create(poll.clone());
+        require(client->connect(reinterpret_cast<const int8_t*>(address.c_str()), true) == 0,
+                "connect failed");
+        auto success = client->request(RPC_ID, FutureAttr{}, [](BinaryWriteArchive& out) {
+            Serialize_::serialize(int64_t{21}, out);
+        }).unwrap();
+        success_error = success->get_error_code();
+        deserialize_from(success->get_reply(), reply);
+        auto failure =
+            client->request(RPC_ID + 1, FutureAttr{}, [](BinaryWriteArchive&) {}).unwrap();
+        failure_error = failure->get_error_code();
+        client->close();
+    }   // destroys failure, success, client, address, then server
+    poll->shutdown();
     require(reply == 42 && success_error == 0 && failure_error == 2, "RPC result mismatch");
 
     std::cout << std::boolalpha << "SRPC_RUNTIME_PARITY {\"version\":1,\"timer_order\":[";
