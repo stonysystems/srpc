@@ -452,8 +452,11 @@ The commit gate does not exercise the vendored runtime's memory behaviour, so ru
 `scripts/run_sanitizer_battery.sh address` and `thread` before accepting a bump. The `9fb12c15` bump shipped
 an `Rc` leak the gate could not see (`~Weak` in the vendored `rc_port` never freed its `RcInner`, and 19 of
 35 address-battery suites failed); only the next bump, `242c964`, fixed it ([K131](docs/srpc-book.md#k131)).
-The address battery passes at the current pin but for an intermittent leak of a client's channel proxy in
-`test_runtime_parity` or `srpc_runtime_parity` ([K54](docs/srpc-book.md#k54)); treat any other report as yours.
+The address battery passes at the current pin (35 of 35 since `ad49b7c` fixed the parity fixture's false
+report, [K54](docs/srpc-book.md#k54); in 20 runs of each of its 34 binaries, no leak report and only the main
+thread alive at the leak check). LeakSanitizer does not scan fiber stacks, so a test that exits while a fiber
+on an unjoined poll thread holds the only pointer to an object can still get a false leak report
+([K163](docs/srpc-book.md#k163)); treat any other report as yours.
 
 **Bumping the Lion pin** gets its own commit (`build: bump lion <old> -> <new>`) and is more than the
 `rev`:
@@ -528,8 +531,12 @@ Its timing keys (timer order, deadlines, owner-thread completion) pin owner-driv
 them against the design rather than editing expectations until they pass.
 The C++ dual-compile importer and ABI check remain separate. Run
 `scripts/run_sanitizer_battery.sh [address|thread|undefined]` in separate configurations for runtime,
-channel, ownership, and native-boundary changes. TSan matters most for Lion's trusted glue, which Lion's
-CI does not run. A successful ordinary build does not establish sanitizer acceptance.
+channel, ownership, and native-boundary changes. A C++ test that runs a `PollThread` should destroy its
+clients and servers and then call `shutdown()` on that `PollThread` from the test thread before it returns,
+as `tests/runtime_parity_test.cc` does: `Client::close` and `Server`'s destructor leave close work to jobs
+on the poll thread, and LeakSanitizer does not see a pointer held only by such a job's fiber
+([K163](docs/srpc-book.md#k163)). TSan matters most for Lion's trusted glue, which Lion's CI does not run.
+A successful ordinary build does not establish sanitizer acceptance.
 
 **Verus lane.** `verify/` is a workspace-excluded crate that `#[path]`-links the real sources and runs
 `cargo verus verify` against them; five modules carry specs today — `base/basetypes.rs`, `misc/stat.rs`,

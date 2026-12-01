@@ -2644,7 +2644,7 @@ with `scripts/lsan_suppressions.txt`, which holds no suppressions, so any leak
 report fails the run. The native fiber switch (`reactor/srpc_fiber.c` and the
 `fiber_context_*.S` assembly) calls no sanitizer fiber hooks such as
 `__sanitizer_start_switch_fiber`, so the sanitizers cannot fully validate code
-running on custom fiber stacks. A passing battery is bounded evidence for the
+running on custom fiber stacks. ([K163](srpc-book.md#k163)) A passing battery is bounded evidence for the
 transpiler and Lion pins it ran at, not a proof of leak or race freedom. The
 [Lion runtime plan](dev/lion-runtime-plan.md) and the
 [Lion TCP plan](dev/lion-tcp-plan.md) record the battery results with the pins

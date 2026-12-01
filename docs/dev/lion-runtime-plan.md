@@ -1604,6 +1604,12 @@ Each phase ends with the full pre-commit sequence from CLAUDE.md. Its
            path S0b changed, and no reactor frame is involved. It did not
            recur in 3 battery re-runs, 15 runs of that test or 200 runs of
            `test_runtime_parity`. Nothing attributes it yet.
+           **Update (2026-12-01):** the same object and test as K54 in the
+           book's chapter 17, and most likely the same false report (K54's
+           24-byte shape is a stop inside the control block's own free);
+           this revision was not re-examined. `ad49b7c` fixed the fixture,
+           and K163 records the cause that remains (LeakSanitizer does not
+           scan fiber stacks).
 
        The original scope of step 3 was: `TimeoutEvent`, `NeverEvent` with a
        timeout, and every `wait_timeout` move to Lion timers on a
@@ -1708,7 +1714,9 @@ Each phase ends with the full pre-commit sequence from CLAUDE.md. Its
     once reported a 24-byte leak of the `Arc` that `bind_channel_direct`
     allocates on the S0b client path. It did not recur in 3 battery re-runs,
     15 runs of that test, or 200 runs of `test_runtime_parity`. Watch for it
-    in S8.
+    in S8. **Update (2026-12-01):** the same object and test as K54 in the
+    book's chapter 17, and most likely the same false report, which
+    `ad49b7c` fixed in the fixture; see K163.
   - **Cross-thread `set()`.** SRPC never calls `set()` from a foreign thread.
     Events are `!Send`, and foreign publishers go through ingress queues.
     - Mako does, in `~RaftServer` (`raft/server.cc:1826-1830`, and
